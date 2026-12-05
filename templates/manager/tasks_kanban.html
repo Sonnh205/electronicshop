@@ -1,0 +1,58 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Công việc{% endblock %}
+{% block admin_content %}
+<h3 class="dm-page-title"><i class="bi bi-kanban"></i>
+  {% if is_manager %}Điều phối công việc{% else %}Công việc được giao{% endif %}
+</h3>
+
+{% if is_manager %}
+<form method="post" action="{{url_for('manager.create_task')}}" class="dm-task-form" data-validate>
+  <div><label class="form-label">Tiêu đề</label>
+    <input name="title" class="form-control" required data-label="Tiêu đề"></div>
+  <div><label class="form-label">Người nhận</label>
+    <select name="assignee_id" class="form-select" required>
+      {% for u in users %}<option value="{{u.id}}">{{u.username}} ({{u.role}})</option>{% endfor %}
+    </select>
+  </div>
+  <div><label class="form-label">Bộ phận</label>
+    <select name="department_id" class="form-select">
+      <option value="">Không chọn</option>
+      {% for department in departments %}
+      <option value="{{department.id}}">{{department.name}}</option>
+      {% endfor %}
+    </select></div>
+  <div><label class="form-label">Deadline</label>
+    <input name="due_date" type="date" class="form-control"></div>
+  <div><button class="btn btn-primary">Giao việc</button></div>
+</form>
+{% endif %}
+
+<div class="dm-kanban-board">
+  {% for status, tasks in board.items() %}
+  <div class="dm-kanban-col" data-kanban-status="{{status}}">
+    <h5>{{status|upper}} ({{tasks|length}})</h5>
+    <div class="dm-kanban-list">
+      {% for t in tasks %}
+      <div class="dm-kanban-card">
+        <strong>{{t.title}}</strong>
+        <small>{{t.assignee or '—'}} — {{t.department}}</small>
+        {% if not is_manager %}
+        <form method="post" action="{{url_for('manager.update_task_status', task_id=t.id)}}" class="mt-2">
+          <label class="form-label small" for="task-status-{{t.id}}">Cập nhật trạng thái</label>
+          <select id="task-status-{{t.id}}" name="status" class="form-select form-select-sm">
+            {% for value, label in [('todo', 'Cần làm'), ('in_progress', 'Đang thực hiện'), ('done', 'Hoàn thành'), ('blocked', 'Bị chặn')] %}
+            <option value="{{value}}" {% if value == t.status %}selected{% endif %}>{{label}}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-primary mt-2">Cập nhật</button>
+        </form>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="text-muted small">Không có công việc.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

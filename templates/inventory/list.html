@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Quản lý kho{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-box-seam"></i> Quản lý kho</h3>
+
+  {% if 'stock.import' in permissions %}
+  <div class="dm-card-flat">
+    <h5>Nhập kho</h5>
+    <form method="post" action="/inventory/import" class="row g-2" data-validate>
+      <div class="col-md-3">
+        <select name="warehouse_id" class="form-select" required>
+          <option value="">Chọn kho</option>
+          {% for w in warehouses %}<option value="{{w.id}}">{{w.name}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <select name="variant_id" class="form-select" required>
+          <option value="">Chọn SKU</option>
+          {% for v in variants %}<option value="{{v.id}}">{{v.sku}} — {{v.variant_name}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><input name="qty" type="number" min="1" class="form-control" placeholder="SL" required></div>
+      <div class="col-md-2"><input name="reason" class="form-control" placeholder="Lý do"></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100">OK</button></div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if 'stock.export' in permissions %}
+  <div class="dm-card-flat mt-3">
+    <h5>Xuất kho</h5>
+    <form method="post" action="{{url_for('inventory.export_stock')}}" class="row g-2" data-validate>
+      <div class="col-md-3">
+        <select name="warehouse_id" class="form-select" required>
+          <option value="">Chọn kho</option>
+          {% for w in warehouses %}<option value="{{w.id}}">{{w.name}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <select name="variant_id" class="form-select" required>
+          <option value="">Chọn SKU</option>
+          {% for v in variants %}<option value="{{v.id}}">{{v.sku}} — {{v.variant_name}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><input name="qty" type="number" min="1" class="form-control" placeholder="SL" required></div>
+      <div class="col-md-2"><input name="reason" class="form-control" placeholder="Lý do"></div>
+      <div class="col-md-1"><button class="btn btn-outline-primary w-100">Xuất</button></div>
+    </form>
+  </div>
+  {% endif %}
+
+  <h5 class="dm-section-title mt-4">Tồn kho hiện tại</h5>
+  <table class="table">
+    <thead><tr><th>Kho</th><th>SKU</th><th>Tên</th><th>On hand</th><th>Reserved</th><th>Kiểm kê</th></tr></thead>
+    <tbody>
+      {% for s in stock %}
+      <tr>
+        <td>{{s.warehouse_name}}</td>
+        <td><code>{{s.sku}}</code></td>
+        <td>{{s.variant_name}}</td>
+        <td>
+          {% if s.on_hand == 0 %}
+            <span class="dm-stock-out">0</span>
+          {% elif s.on_hand < 5 %}
+            <span class="dm-stock-low">{{s.on_hand}}</span>
+          {% else %}
+            <span class="dm-stock-ok">{{s.on_hand}}</span>
+          {% endif %}
+        </td>
+        <td>{{s.qty_reserved}}</td>
+        <td>
+          {% if 'stock.count' in permissions %}
+          <form method="post" action="{{url_for('inventory.count_stock')}}" class="d-flex gap-1">
+            <input type="hidden" name="warehouse_id" value="{{s.warehouse_id}}">
+            <input type="hidden" name="variant_id" value="{{s.variant_id}}">
+            <input name="counted_qty" type="number" min="{{s.qty_reserved}}" class="form-control form-control-sm" value="{{s.on_hand}}" required>
+            <input name="reason" class="form-control form-control-sm" placeholder="Ghi chú">
+            <button class="btn btn-sm btn-outline-secondary">Ghi nhận</button>
+          </form>
+          {% endif %}
+          {% if 'stock.adjust.propose' in permissions %}
+          <form method="post" action="{{url_for('inventory.adjust_stock')}}" class="d-flex gap-1 mt-1">
+            <input type="hidden" name="warehouse_id" value="{{s.warehouse_id}}">
+            <input type="hidden" name="variant_id" value="{{s.variant_id}}">
+            <input name="delta" type="number" class="form-control form-control-sm" placeholder="+/- SL" required>
+            <input name="reason" class="form-control form-control-sm" placeholder="Lý do" required>
+            <button class="btn btn-sm btn-outline-primary">Điều chỉnh</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="dm-section-title mt-4">Biến động gần đây</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Thời gian</th><th>Kho</th><th>SKU</th><th>Loại</th><th>SL</th><th>Lý do</th></tr></thead>
+    <tbody>
+      {% for m in movements %}
+      <tr>
+        <td>{{m.created_at}}</td>
+        <td>{{m.warehouse_name}}</td>
+        <td>{{m.sku}}</td>
+        <td>
+          {% if m.type=='IMPORT' %}<span class="dm-movement-import">NHẬP</span>
+          {% elif m.type=='ADJUST' %}<span class="dm-movement-adjust">ĐIỀU CHỈNH</span>
+          {% else %}<span class="dm-movement-export">XUẤT</span>{% endif %}
+        </td>
+        <td>{{m.qty}}</td>
+        <td>{{m.reason or '—'}}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

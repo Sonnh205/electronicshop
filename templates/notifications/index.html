@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Thông báo{% endblock %}
+{% block content %}
+<div class="container py-4 dm-notifications-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="dm-dashboard-eyebrow">CẬP NHẬT TÀI KHOẢN</p>
+      <h1 class="dm-notifications-title">Thông báo</h1>
+      <p class="dm-dashboard-subtitle mb-0">{{unread_count}} thông báo chưa đọc</p>
+    </div>
+    {% if unread_count %}
+    <form method="post" action="{{url_for('notifications.mark_all_read')}}">
+      <button class="btn btn-outline-primary" type="submit">Đánh dấu tất cả đã đọc</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="dm-notifications-list">
+    {% for item in notifications %}
+    <article class="dm-notification-card {{'is-unread' if not item.read_at else ''}}">
+      <a href="{{item.target_url}}" class="dm-notification-card__link">
+        <span class="dm-notification-card__icon dm-notification-card__icon--{{item.category}}">
+          {% if item.category == 'task' %}<i class="bi bi-kanban" aria-hidden="true"></i>
+          {% elif item.category == 'order' or item.category == 'shipping' %}<i class="bi bi-box-seam" aria-hidden="true"></i>
+          {% elif item.category == 'promotion' or item.category == 'voucher' %}<i class="bi bi-tag" aria-hidden="true"></i>
+          {% else %}<i class="bi bi-bell" aria-hidden="true"></i>{% endif %}
+        </span>
+        <span class="dm-notification-card__content">
+          <strong>{{item.title}}</strong>
+          <span>{{item.message}}</span>
+          <small>{{item.created_at.strftime("%d/%m/%Y %H:%M")}}</small>
+        </span>
+      </a>
+      {% if not item.read_at %}
+      <form method="post" action="{{url_for('notifications.mark_read', notification_id=item.id)}}">
+        <button class="dm-notification-mark-read" type="submit" aria-label="Đánh dấu đã đọc">
+          <i class="bi bi-check2" aria-hidden="true"></i>
+        </button>
+      </form>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="dm-notifications-empty">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      <strong>Chưa có thông báo</strong>
+      <span>Các cập nhật liên quan sẽ hiển thị tại đây.</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

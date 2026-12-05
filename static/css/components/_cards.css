@@ -1,0 +1,56 @@
+.card { border-radius: var(--dm-radius-md); border: 1px solid var(--dm-border); box-shadow: var(--dm-shadow-sm); transition: var(--dm-transition); }
+.card:hover { box-shadow: var(--dm-shadow-md); }
+
+.dm-product-card {
+    background: #fff;
+    border-radius: var(--dm-radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--dm-border);
+    transition: var(--dm-transition);
+}
+.dm-product-card:hover { transform: translateY(-4px); box-shadow: var(--dm-shadow-md); }
+.dm-product-card__img {
+    aspect-ratio: 1 / 1;
+    background: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.dm-product-card__img img { width: 100%; height: 100%; object-fit: contain; padding: var(--dm-space-sm); }
+.dm-product-card__body { padding: var(--dm-space-md); display: flex; flex-direction: column; gap: var(--dm-space-xs); flex: 1; }
+.dm-product-card__name { font-weight: 600; font-size: var(--dm-fs-sm); min-height: 2.7em; margin: 0; }
+.dm-product-card__brand { font-size: var(--dm-fs-xs); color: var(--dm-text-muted); }
+.dm-product-card__price { font-size: var(--dm-fs-lg); color: var(--dm-price); font-weight: 700; margin-top: auto; }
+
+.dm-kpi-card {
+    border-radius: var(--dm-radius-md);
+    padding: var(--dm-space-lg);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--dm-shadow-sm);
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.dm-kpi-card__label { font-size: var(--dm-fs-sm); opacity: .85; text-transform: uppercase; letter-spacing: .5px; margin: 0; }
+.dm-kpi-card__value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: var(--dm-space-xs) 0 0; }
+.dm-kpi-card__icon { position: absolute; top: var(--dm-space-md); right: var(--dm-space-md); font-size: 2.25rem; opacity: .25; }
+.dm-kpi-card--primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.dm-kpi-card--success { background: linear-gradient(135deg, #198754, #146c43); }
+.dm-kpi-card--warning { background: linear-gradient(135deg, #ffc107, #e0a800); color: #212529; }
+.dm-kpi-card--danger { background: linear-gradient(135deg, #dc3545, #b02a37); }
+.dm-kpi-card--info { background: linear-gradient(135deg, #0dcaf0, #0aa2c0); color: #212529; }
+
+.dm-card-flat {
+    background: #fff;
+    border: 1px solid var(--dm-border);
+    border-radius: var(--dm-radius-md);
+    padding: var(--dm-space-md);
+    margin-bottom: var(--dm-space-md);
+}

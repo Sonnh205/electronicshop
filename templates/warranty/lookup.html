@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Tra cứu bảo hành{% endblock %}
+{% block module %}warranty{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="dm-warranty-lookup">
+    <h3 class="dm-page-title"><i class="bi bi-shield-check"></i> Tra cứu bảo hành</h3>
+    <form id="form-warranty-lookup" class="input-group mb-3">
+      <input name="serial" class="form-control" placeholder="Nhập Serial/IMEI..." required>
+      <button class="btn btn-primary">Tra cứu</button>
+    </form>
+    <div id="warranty-result">
+      {% if result %}
+      <div class="dm-warranty-result">
+        <p><strong>{{result.product_name}}</strong> — {{result.variant_name}}</p>
+        <p>Serial: <code>{{result.serial}}</code></p>
+        <p>Trạng thái: <span class="badge bg-success">{{result.status}}</span></p>
+      </div>
+      {% elif request.method == 'POST' %}
+      <div class="alert alert-warning">Không tìm thấy serial.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

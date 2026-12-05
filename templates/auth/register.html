@@ -1,0 +1,53 @@
+{% extends "layouts/auth_base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block auth_content %}
+<div class="dm-login-card">
+  <h3><i class="bi bi-person-plus"></i> Đăng ký tài khoản</h3>
+
+  <form method="post" data-validate>
+    <div class="form-group">
+      <label class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+      <input name="username" class="form-control"
+             required minlength="4" data-label="Tên đăng nhập"
+             pattern="[a-zA-Z0-9_]+"
+             title="Chỉ chữ, số và dấu gạch dưới, tối thiểu 4 ký tự"
+             placeholder="VD: nguyenvana">
+      <small class="text-muted">Chỉ chữ, số và dấu gạch dưới (≥ 4 ký tự)</small>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+      <input name="full_name" class="form-control"
+             required data-label="Họ tên"
+             placeholder="VD: Nguyễn Văn A">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input name="email" type="email" class="form-control"
+             data-label="Email"
+             placeholder="VD: email@example.com (không bắt buộc)">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+      <input name="password" type="password" class="form-control"
+             required minlength="6" data-label="Mật khẩu"
+             placeholder="Tối thiểu 6 ký tự">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+      <input name="confirm_password" type="password" class="form-control"
+             required minlength="6" data-label="Xác nhận mật khẩu"
+             placeholder="Nhập lại mật khẩu">
+    </div>
+
+    <button class="btn btn-primary w-100">Đăng ký</button>
+  </form>
+
+  <div class="dm-login-hint mt-3">
+    Đã có tài khoản? <a href="{{ url_for('auth.login') }}">Đăng nhập ngay</a>
+  </div>
+</div>
+{% endblock %}

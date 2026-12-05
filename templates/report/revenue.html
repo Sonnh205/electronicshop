@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo doanh thu{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-graph-up"></i> Báo cáo doanh thu — {{title}}</h3>
+  <div class="dm-report-filter d-flex flex-wrap gap-3 align-items-end">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+      <div>
+        <label for="report-year" class="form-label">Năm</label>
+        <input id="report-year" name="year" type="number" class="form-control"
+               min="1" max="9998" value="{{year}}" required>
+      </div>
+      <div>
+        <label for="report-month" class="form-label">Tháng</label>
+        <select id="report-month" name="month" class="form-select">
+          {% for number in range(1, 13) %}
+          <option value="{{number}}" {% if month == number %}selected{% endif %}>{{number}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit" name="period" value="month">Xem tháng</button>
+      <button class="btn btn-outline-primary" type="submit" name="period" value="year">Xem cả năm</button>
+    </form>
+    {% if previous_url %}
+    <a class="btn btn-outline-secondary" href="{{previous_url}}">
+      <i class="bi bi-arrow-left"></i> Tháng trước
+    </a>
+    {% endif %}
+  </div>
+  <table class="table" data-sortable>
+    <thead>
+      <tr>
+        <th data-sort="string">{% if period == 'year' %}Tháng{% else %}Ngày{% endif %}</th>
+        <th data-sort="number">Doanh thu</th>
+        <th data-sort="number">Lợi nhuận gộp</th>
+        <th data-sort="number">Số đơn</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{r.period}}</td>
+        <td>{{"{:,.0f}".format(r.revenue or 0)}}</td>
+        <td>{{"{:,.0f}".format(r.gross_profit or 0)}}</td>
+        <td>{{r.order_count}}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="text-muted">{% if period == 'year' %}Tổng hợp theo tháng trong năm.{% else %}Tổng hợp theo ngày trong tháng.{% endif %}</p>
+  <h5 class="dm-section-title mt-4">Top sản phẩm</h5>
+  <table class="table">
+    <thead><tr><th>SKU</th><th>Tên</th><th>Đã bán</th></tr></thead>
+    <tbody>
+      {% for t in top %}
+      <tr><td><code>{{t.sku}}</code></td><td>{{t.product_name}}</td><td>{{t.sold}}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

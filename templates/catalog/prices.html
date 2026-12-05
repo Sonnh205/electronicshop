@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Cập nhật giá bán{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="dm-page-title">Cập nhật giá bán</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Sản phẩm</th><th>SKU</th><th>Giá hiện tại</th><th>Giá mới</th></tr></thead>
+      <tbody>
+      {% for variant in variants %}
+      <tr>
+        <td>{{variant.product_name}}{% if variant.variant_name %}<br><small>{{variant.variant_name}}</small>{% endif %}</td>
+        <td><code>{{variant.sku}}</code></td>
+        <td>{{"{:,.0f}".format(variant.price)}} đ</td>
+        <td>
+          <form method="post" action="{{url_for('catalog.update_price', variant_id=variant.id)}}" class="d-flex gap-2">
+            <input name="price" type="number" min="1" step="1000" class="form-control" required>
+            <button class="btn btn-primary btn-sm">Cập nhật giá</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-center text-muted">Chưa có biến thể sản phẩm.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

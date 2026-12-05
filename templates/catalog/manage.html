@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Quản lý sản phẩm và giá{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="dm-page-title">Quản lý sản phẩm và giá bán</h2>
+  <p class="text-muted">Thay đổi giá được áp dụng trực tiếp khi lưu.</p>
+  <div class="dm-card-flat mb-4">
+    <h4>Thêm sản phẩm</h4>
+    <form method="post" enctype="multipart/form-data" action="{{url_for('catalog.create_product')}}" class="row g-3">
+      <div class="col-md-6"><label class="form-label">Tên sản phẩm</label>
+        <input name="name" maxlength="200" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Slug</label>
+        <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label" for="product-image">Ảnh sản phẩm</label>
+        <input id="product-image" name="image" type="file" accept=".png,.jpg,.jpeg,.gif,.webp"
+          class="form-control">
+        <div class="form-text">Không bắt buộc. Định dạng PNG, JPG, GIF hoặc WEBP; tối đa 5 MB.</div>
+      </div>
+      <div class="col-md-6"><label class="form-label">Danh mục</label>
+        <select name="category_id" class="form-select" required>
+          {% for category in active_categories %}<option value="{{category.id}}">{{category.name}}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-6"><label class="form-label">Thương hiệu</label>
+        <select name="brand_id" class="form-select" required>
+          {% for brand in brands %}<option value="{{brand.id}}">{{brand.name}}</option>{% endfor %}
+        </select></div>
+      <div class="col-12"><label class="form-label">Mô tả</label>
+        <textarea name="description" class="form-control" rows="2"></textarea></div>
+      <div class="col-md-4"><label class="form-label">SKU biến thể đầu tiên</label>
+        <input name="sku" maxlength="50" pattern="[A-Za-z0-9_-]+" class="form-control" required></div>
+      <div class="col-md-4"><label class="form-label">Tên biến thể</label>
+        <input name="variant_name" maxlength="200" class="form-control"></div>
+      <div class="col-md-2"><label class="form-label">Giá bán</label>
+        <input name="price" type="number" min="1" step="1000" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Giá vốn</label>
+        <input name="cost_price" type="number" min="0" step="1000" value="0" class="form-control" required></div>
+      <div class="col-12"><button class="btn btn-primary">Thêm sản phẩm</button></div>
+    </form>
+  </div>
+
+  <h4>Thông tin sản phẩm</h4>
+  <div class="table-responsive mb-4">
+    <table class="table align-middle">
+      <thead><tr><th>Tên</th><th>Danh mục / Thương hiệu</th><th>Mô tả</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+      {% for product in products %}
+      <tr>
+          <td>
+            <input form="product-update-{{product.id}}" name="name" value="{{product.name}}" maxlength="200" class="form-control mb-1" aria-label="Tên sản phẩm" required>
+            <input form="product-update-{{product.id}}" name="slug" value="{{product.slug}}" pattern="[a-z0-9]+(-[a-z0-9]+)*" class="form-control" aria-label="Slug sản phẩm" required>
+          </td>
+          <td>
+            <select form="product-update-{{product.id}}" name="category_id" class="form-select mb-1">
+              {% for category in active_categories %}
+              <option value="{{category.id}}" {% if category.id == product.category_id %}selected{% endif %}>{{category.name}}</option>
+              {% endfor %}
+            </select>
+            <select form="product-update-{{product.id}}" name="brand_id" class="form-select">
+              {% for brand in brands %}
+              <option value="{{brand.id}}" {% if brand.id == product.brand_id %}selected{% endif %}>{{brand.name}}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><textarea form="product-update-{{product.id}}" name="description" rows="2" class="form-control">{{product.description or ''}}</textarea></td>
+          <td>
+            <select form="product-update-{{product.id}}" name="status" class="form-select">
+              <option value="active" {% if product.status == 'active' %}selected{% endif %}>Đang bán</option>
+              <option value="inactive" {% if product.status == 'inactive' %}selected{% endif %}>Ngừng bán</option>
+            </select>
+          </td>
+          <td>
+            <form id="product-update-{{product.id}}" method="post" action="{{url_for('catalog.update_product', product_id=product.id)}}"></form>
+            <button form="product-update-{{product.id}}" class="btn btn-sm btn-outline-primary">Lưu</button>
+          </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center text-muted">Chưa có sản phẩm.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dm-card-flat mb-4">
+    <h4>Quản lý danh mục</h4>
+    <form method="post" action="{{url_for('catalog.create_category')}}" class="row g-2 mb-3">
+      <div class="col-md-4"><input name="name" maxlength="100" class="form-control" placeholder="Tên danh mục" required></div>
+      <div class="col-md-4"><input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" class="form-control" placeholder="slug-danh-muc" required></div>
+      <div class="col-md-3"><select name="parent_id" class="form-select">
+        <option value="">Danh mục gốc</option>
+        {% for category in active_categories %}<option value="{{category.id}}">{{category.name}}</option>{% endfor %}
+      </select></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100" title="Thêm danh mục">+</button></div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Danh mục</th><th>Danh mục cha</th><th>Slug</th><th>Cấp</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        {% for category in categories %}
+        <tr>
+          <td><input form="category-update-{{category.id}}" name="name" value="{{category.name}}" maxlength="100" class="form-control" required></td>
+          <td>{{category.parent_name or '—'}}</td>
+          <td><input form="category-update-{{category.id}}" name="slug" value="{{category.slug}}" class="form-control" required></td>
+          <td>{{category.level}}</td>
+          <td><select form="category-update-{{category.id}}" name="status" class="form-select">
+            <option value="active" {% if category.status == 'active' %}selected{% endif %}>Hoạt động</option>
+            <option value="inactive" {% if category.status == 'inactive' %}selected{% endif %}>Ngừng hoạt động</option>
+          </select></td>
+          <td><form id="category-update-{{category.id}}" method="post" action="{{url_for('catalog.update_category', category_id=category.id)}}"></form>
+            <button form="category-update-{{category.id}}" class="btn btn-sm btn-outline-primary">Lưu</button></td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="text-center text-muted">Chưa có danh mục.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h4>Giá bán theo SKU</h4>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Sản phẩm</th><th>SKU</th><th>Giá hiện tại</th><th>Cập nhật giá mới</th></tr></thead>
+      <tbody>
+      {% for variant in variants %}
+      <tr>
+        <td>{{variant.product_name}}{% if variant.variant_name %}<br><small>{{variant.variant_name}}</small>{% endif %}</td>
+        <td><code>{{variant.sku}}</code></td>
+        <td>{{"{:,.0f}".format(variant.price)}} đ</td>
+        <td>
+          <form method="post" action="{{url_for('catalog.update_price', variant_id=variant.id)}}" class="d-flex gap-2">
+            <input name="price" type="number" min="1" step="1000" class="form-control" required>
+            <button class="btn btn-primary btn-sm">Cập nhật giá</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-center text-muted">Chưa có biến thể sản phẩm.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

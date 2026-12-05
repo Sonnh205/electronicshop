@@ -1,0 +1,23 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Bộ phận{% endblock %}
+{% block admin_content %}
+<h3 class="dm-page-title"><i class="bi bi-people"></i> Hoạt động bộ phận</h3>
+<div class="dm-department-grid">
+  <div class="dm-department-card dm-dept--sales">
+    <h6>Bán hàng và Kho</h6>
+    <div class="value">{{activity.sales}}</div>
+    <div class="label">Đơn chờ xác nhận</div>
+    <div class="value">{{activity.warehouse}}</div>
+    <div class="label">Sản phẩm tồn thấp</div>
+  </div>
+  <div class="dm-department-card dm-dept--cskh">
+    <h6>CSKH, Bảo hành và Marketing</h6>
+    <div class="value">{{activity.cskh}}</div>
+    <div class="label">Yêu cầu hỗ trợ đang mở</div>
+    <div class="value">{{activity.warranty}}</div>
+    <div class="label">Ticket bảo hành chờ xử lý</div>
+    <div class="value">{{activity.marketing}}</div>
+    <div class="label">Chương trình khuyến mãi đang chạy</div>
+  </div>
+</div>
+{% endblock %}

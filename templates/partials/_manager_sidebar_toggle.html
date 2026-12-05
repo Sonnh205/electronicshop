@@ -1,0 +1,11 @@
+<div class="d-flex align-items-center mb-3 d-lg-none">
+  <button class="dm-admin-toggle" id="dm-admin-toggle">
+    <i class="bi bi-list"></i>
+  </button>
+  <span class="ms-2">
+    {% if session.role == 'admin' %}Quản trị hệ thống
+    {% elif session.role == 'manager' %}Bảng điều khiển
+    {% elif session.role == 'sales' %}Bán hàng
+    {% else %}Chăm sóc khách hàng{% endif %}
+  </span>
+</div>

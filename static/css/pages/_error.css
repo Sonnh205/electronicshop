@@ -1,0 +1,10 @@
+.dm-error-page {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--dm-space-lg);
+}
+.dm-error-page h1 { font-size: 6rem; font-weight: 800; color: var(--dm-primary); line-height: 1; margin-bottom: var(--dm-space-md); }
+.dm-error-page p { font-size: var(--dm-fs-lg); color: var(--dm-text-muted); margin-bottom: var(--dm-space-lg); }

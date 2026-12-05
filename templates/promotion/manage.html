@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Quản lý khuyến mãi{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="dm-page-title">{{ 'Theo dõi chương trình khuyến mãi' if read_only else 'Quản lý chương trình khuyến mãi' }}</h2>
+  {% if read_only %}
+  <p class="text-muted">Chế độ theo dõi — chỉ xem chương trình và mã giảm giá.</p>
+  {% else %}
+  <div class="dm-card-flat mb-4">
+    <h5>Tạo chương trình mới</h5>
+    <form method="post" action="{{url_for('promotion.create_promotion')}}" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Tên chương trình</label>
+        <input name="name" maxlength="150" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phạm vi áp dụng</label>
+        <select name="scope" class="form-select" required onchange="document.getElementById('promotion-category').disabled = this.value !== 'category'">
+          <option value="all">Toàn bộ sản phẩm</option>
+          <option value="category">Theo danh mục</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Danh mục</label>
+        <select id="promotion-category" name="category_id" class="form-select" disabled>
+          <option value="">Chọn danh mục</option>
+          {% for category in categories %}
+          <option value="{{category.id}}">{{category.name}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Quy tắc (JSON)</label>
+        <textarea name="rule" class="form-control" rows="3" placeholder='{"type":"percent","value":10}' required></textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Ngân sách</label>
+        <input name="budget" type="number" min="0" step="1000" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Bắt đầu</label>
+        <input name="start_at" type="datetime-local" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Kết thúc</label>
+        <input name="end_at" type="datetime-local" class="form-control" required>
+      </div>
+      <div class="col-12"><button class="btn btn-primary">Tạo chương trình</button></div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if can_manage_vouchers or read_only %}
+  <div class="dm-card-flat my-4">
+    <h5>Quản lý mã giảm giá</h5>
+    {% if can_manage_vouchers and not read_only %}
+    <form method="post" action="{{url_for('promotion.create_voucher')}}" class="row g-2 mb-4">
+      <div class="col-md-2"><label class="form-label">Mã</label>
+        <input name="code" maxlength="50" pattern="[A-Za-z0-9_-]+" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Loại</label>
+        <select name="type" class="form-select"><option value="fixed">Số tiền</option><option value="percent">Phần trăm</option></select></div>
+      <div class="col-md-2"><label class="form-label">Mức giảm</label>
+        <input name="value" type="number" min="0.01" step="0.01" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Đơn tối thiểu</label>
+        <input name="min_order" type="number" min="0" step="1000" value="0" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label">Lượt dùng (0 = không giới hạn)</label>
+        <input name="max_uses" type="number" min="0" value="0" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Bắt đầu</label>
+        <input name="start_at" type="datetime-local" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Kết thúc</label>
+        <input name="end_at" type="datetime-local" class="form-control" required></div>
+      <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary">Tạo mã</button></div>
+    </form>
+    {% endif %}
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Mã</th><th>Mức giảm</th><th>Đơn tối thiểu</th><th>Lượt dùng</th><th>Thời hạn</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        {% for voucher in vouchers %}
+        <tr>
+          <td><code>{{voucher.code}}</code></td>
+          <td>{% if voucher.type == 'percent' %}{{voucher.value}}%{% else %}{{"{:,.0f}".format(voucher.value)}} đ{% endif %}</td>
+          <td>{{"{:,.0f}".format(voucher.min_order)}} đ</td>
+          <td>{{voucher.used_count}} / {% if voucher.max_uses %}{{voucher.max_uses}}{% else %}Không giới hạn{% endif %}</td>
+          <td>{{voucher.start_at}} — {{voucher.end_at}}</td>
+          <td>{{voucher.status}}</td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="text-center text-muted">Chưa có mã giảm giá.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <h4>Chương trình khuyến mãi</h4>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Tên</th><th>Phạm vi</th><th>Ngân sách</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+      {% for promotion in promotions %}
+      <tr>
+        <td>{{promotion.name}}</td><td>{{promotion.scope or '—'}}</td>
+        <td>{{"{:,.0f}".format(promotion.budget)}} đ</td>
+        <td>{{promotion.start_at}}</td><td>{{promotion.end_at}}</td><td>{{promotion.status}}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted">Chưa có chương trình khuyến mãi.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

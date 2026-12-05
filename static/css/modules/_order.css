@@ -1,0 +1,19 @@
+.dm-order-card {
+    background: #fff;
+    border-radius: var(--dm-radius-md);
+    padding: var(--dm-space-md);
+    margin-bottom: var(--dm-space-md);
+    box-shadow: var(--dm-shadow-sm);
+    transition: var(--dm-transition);
+}
+.dm-order-card:hover { box-shadow: var(--dm-shadow-md); }
+.dm-order-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--dm-border);
+    padding-bottom: var(--dm-space-sm);
+    margin-bottom: var(--dm-space-sm);
+}
+.dm-order-card__id { font-weight: 700; color: var(--dm-primary); }
+.dm-order-card__items { font-size: var(--dm-fs-sm); color: var(--dm-text-muted); }

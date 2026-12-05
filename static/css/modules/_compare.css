@@ -1,0 +1,7 @@
+.dm-compare-wrapper {
+    overflow-x: auto;
+    background: #fff;
+    border-radius: var(--dm-radius-md);
+    box-shadow: var(--dm-shadow-sm);
+    padding: var(--dm-space-md);
+}

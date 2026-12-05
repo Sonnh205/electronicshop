@@ -1,0 +1,13 @@
+.form-control, .form-select {
+    border-radius: var(--dm-radius-sm);
+    border: 1px solid var(--dm-border);
+    font-size: var(--dm-fs-sm);
+    padding: 0.5rem 0.75rem;
+    transition: var(--dm-transition);
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--dm-primary);
+    box-shadow: 0 0 0 3px rgba(13,110,253,.12);
+}
+.form-label { font-weight: 500; font-size: var(--dm-fs-sm); margin-bottom: var(--dm-space-xs); }
+.form-group { margin-bottom: var(--dm-space-md); }

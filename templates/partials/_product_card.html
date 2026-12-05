@@ -1,0 +1,33 @@
+{# Product card — dùng include hoặc macro
+   Cách 1 (include): {% set p = product %}{% include "partials/_product_card.html" %}
+   Cách 2 (macro, khuyến nghị): {% from "macros.html" import product_card %}
+                                {{ product_card(product) }}
+   File này chủ yếu để tham chiếu — macro là cách chính.
+#}
+<div class="dm-product-card">
+  <a href="/catalog/{{p.id}}" class="dm-product-card__img">
+    <img src="{{p.image or 'https://via.placeholder.com/300?text=No+Image'}}" alt="{{p.name}}">
+  </a>
+  <div class="dm-product-card__body">
+    <h6 class="dm-product-card__name">
+      <a href="/catalog/{{p.id}}" class="text-dark">{{p.name}}</a>
+    </h6>
+    <div class="dm-product-card__brand">
+      {{p.brand}}{% if p.category %} • {{p.category}}{% endif %}
+    </div>
+    <div class="dm-product-card__price">
+      {{"{:,.0f}".format(p.min_price)}} đ
+    </div>
+    {% if p.stock_qty is defined %}
+    <div class="mt-1 small">
+      {% if p.stock_qty == 0 %}
+        <span class="dm-stock-out">Hết hàng</span>
+      {% elif p.stock_qty < 5 %}
+        <span class="dm-stock-low">Còn {{p.stock_qty}}</span>
+      {% else %}
+        <span class="dm-stock-ok">Còn hàng</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>

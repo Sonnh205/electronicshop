@@ -1,0 +1,18 @@
+.badge { font-weight: 600; font-size: var(--dm-fs-xs); padding: .35em .65em; border-radius: var(--dm-radius-sm); }
+.badge-status { padding: .4em .7em; border-radius: var(--dm-radius-pill); font-size: var(--dm-fs-xs); text-transform: capitalize; }
+.badge-status--pending { background: #fff3cd; color: #664d03; }
+.badge-status--confirmed { background: #cfe2ff; color: #084298; }
+.badge-status--shipping { background: #cfe2ff; color: #084298; }
+.badge-status--delivered { background: #d1e7dd; color: #0f5132; }
+.badge-status--cancelled { background: #f8d7da; color: #842029; }
+.badge-type {
+    background: #e7f1ff;
+    color: var(--dm-primary-dark);
+    font-size: var(--dm-fs-xs);
+    padding: .3em .6em;
+    border-radius: var(--dm-radius-sm);
+    font-family: ui-monospace, Consolas, monospace;
+}
+.badge-level--info { background: #cff4fc; color: #055160; padding: .3em .6em; border-radius: 4px; }
+.badge-level--warning { background: #fff3cd; color: #664d03; padding: .3em .6em; border-radius: 4px; }
+.badge-level--critical { background: #f8d7da; color: #842029; padding: .3em .6em; border-radius: 4px; }

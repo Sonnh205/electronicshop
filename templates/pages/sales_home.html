@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan bán hàng{% endblock %}
+{% block module %}roleDashboard{% endblock %}
+{% block content %}
+<div class="dm-manager-dashboard dm-role-dashboard">
+  <header class="dm-dashboard-header">
+    <div>
+      <p class="dm-dashboard-eyebrow">BẢNG ĐIỀU KHIỂN NHÂN VIÊN BÁN HÀNG</p>
+      <h1>Tổng quan bán hàng</h1>
+      <p class="dm-dashboard-subtitle">Đơn hàng, sản phẩm và tồn kho trong ngày</p>
+    </div>
+  </header>
+
+  <section class="dm-dashboard-kpis" aria-label="Chỉ số vận hành hôm nay">
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--revenue">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Đơn chờ xác nhận</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.pending_orders or 0}} <small>đơn</small></p>
+      <p class="dm-dashboard-kpi__note">Cần xử lý trong hàng đợi bán hàng</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--orders">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">SKU sắp hết</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.low_stock_count or 0}} <small>SKU</small></p>
+      <p class="dm-dashboard-kpi__note">Tồn khả dụng dưới 5 sản phẩm</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--profit">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Nhập kho hôm nay</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.imported_today or 0}} <small>sản phẩm</small></p>
+      <p class="dm-dashboard-kpi__note">Từ phiếu nhập đã ghi nhận</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--basket">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Xuất kho hôm nay</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.exported_today or 0}} <small>sản phẩm</small></p>
+      <p class="dm-dashboard-kpi__note">Bao gồm xuất kho theo đơn hàng</p>
+    </article>
+  </section>
+
+  <section class="dm-role-dashboard-grid" aria-label="Đơn hàng và tồn kho">
+    <article class="dm-dashboard-panel">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">VẬN HÀNH</p>
+          <h2>Đơn hàng gần đây</h2>
+        </div>
+        <a class="dm-dashboard-insight-link" href="{{url_for('order.manage')}}">Xem tất cả <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if recent_orders %}
+      {% set order_labels = {'pending': 'Chờ xử lý', 'confirmed': 'Đã xác nhận', 'shipping': 'Đang giao', 'delivered': 'Hoàn thành', 'cancelled': 'Đã hủy', 'returned': 'Đã trả', 'refunded': 'Đã hoàn tiền'} %}
+      <div class="dm-dashboard-table-wrap">
+        <table class="dm-dashboard-table">
+          <thead><tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Giá trị</th><th scope="col">Trạng thái</th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td><strong>#{{order.id}}</strong><small>{{order.created_at.strftime("%d/%m %H:%M")}}</small></td>
+              <td>{{order.customer_name}}</td>
+              <td>{{"{:,.0f}".format(order.total_amount or 0)}} ₫</td>
+              <td><span class="dm-role-status dm-role-status--{{order.status}}">{{order_labels.get(order.status, order.status)}}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-receipt" aria-hidden="true"></i> Chưa có đơn hàng.</div>
+      {% endif %}
+    </article>
+
+    <article class="dm-dashboard-panel">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">TỒN KHO</p>
+          <h2>Tồn theo danh mục</h2>
+        </div>
+        <a class="dm-dashboard-insight-link" href="{{url_for('inventory.list_view')}}">Quản lý kho <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if stock_categories %}
+      <div class="dm-role-chart-wrap">
+        <canvas id="sales-stock-chart"
+          data-labels='{{stock_categories|map(attribute="category")|list|tojson}}'
+          data-values='{{stock_categories|map(attribute="quantity")|list|tojson}}'
+          role="img" aria-label="Tồn kho khả dụng theo danh mục sản phẩm"></canvas>
+      </div>
+      <ul class="dm-role-chart-legend">
+        {% for category in stock_categories %}
+        <li><span>{{category.category}}</span><strong>{{category.quantity or 0}}</strong></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-box-seam" aria-hidden="true"></i> Chưa có dữ liệu tồn kho.</div>
+      {% endif %}
+    </article>
+
+    <article class="dm-dashboard-panel dm-role-low-stock">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">CẦN ƯU TIÊN</p>
+          <h2>Sản phẩm sắp hết</h2>
+        </div>
+        <span class="dm-dashboard-count {{'dm-dashboard-count--warning' if stats.low_stock_count else 'dm-dashboard-count--ok'}}">
+          {{stats.low_stock_count or 0}} SKU
+        </span>
+      </div>
+      {% if low_stock %}
+      <ul class="dm-dashboard-stock-list">
+        {% for item in low_stock %}
+        <li>
+          <span class="dm-dashboard-stock-list__product"><strong>{{item.product_name}}</strong><small>{{item.sku}}{% if item.variant_name %} · {{item.variant_name}}{% endif %}</small></span>
+          <span class="dm-dashboard-stock-qty">{{item.stock_qty}} <small>còn</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i> Không có SKU dưới ngưỡng tồn kho.</div>
+      {% endif %}
+    </article>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{url_for('static', filename='js/modules/role-dashboard.js')}}" defer></script>
+{% endblock %}

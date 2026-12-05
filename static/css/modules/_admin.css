@@ -1,0 +1,10 @@
+.dm-admin-table td, .dm-admin-table th { font-size: var(--dm-fs-sm); vertical-align: middle; }
+.dm-role-badge {
+    font-size: var(--dm-fs-xs);
+    padding: .25em .6em;
+    border-radius: var(--dm-radius-sm);
+    background: #e7f1ff;
+    color: var(--dm-primary-dark);
+    font-weight: 600;
+    text-transform: uppercase;
+}

@@ -1,0 +1,4 @@
+.dm-section { padding: var(--dm-space-xl) 0; }
+@media (max-width: 768px) {
+    .container { padding-left: var(--dm-space-md); padding-right: var(--dm-space-md); }
+}

@@ -1,0 +1,19 @@
+{# Empty state
+   Cách 1 (include):
+     {% set empty = {'icon':'inbox','title':'Chưa có dữ liệu','hint':'Thử lại sau','action_url':'/catalog/','action_text':'Mua sắm'} %}
+     {% include "partials/_empty_state.html" %}
+   Cách 2 (macro, khuyến nghị):
+     {% from "macros.html" import empty_state %}
+     {{ empty_state('inbox', 'Chưa có dữ liệu', 'Thử lại sau', '/catalog/', 'Mua sắm') }}
+#}
+<div class="dm-search-empty">
+  <i class="bi bi-{{empty.icon or 'inbox'}}"
+     style="font-size:3rem;color:var(--dm-text-muted)"></i>
+  <h4 class="mt-3">{{empty.title or 'Chưa có dữ liệu'}}</h4>
+  {% if empty.hint %}<p>{{empty.hint}}</p>{% endif %}
+  {% if empty.action_url %}
+  <a href="{{empty.action_url}}" class="btn btn-primary mt-2">
+    {{empty.action_text or 'Tiếp tục'}}
+  </a>
+  {% endif %}
+</div>

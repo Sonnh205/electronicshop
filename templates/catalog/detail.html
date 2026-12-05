@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{product.name}}{% endblock %}
+{% block module %}cart{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <nav class="breadcrumb">
+    <a class="breadcrumb-item" href="/">Trang chủ</a>
+    <a class="breadcrumb-item" href="/catalog/">Sản phẩm</a>
+    <span class="breadcrumb-item active">{{product.name}}</span>
+  </nav>
+
+  <div class="dm-product-detail">
+    <div class="dm-product-detail__gallery">
+      {% if product.image %}
+      <img src="{{product.image}}" alt="{{product.name}}">
+      {% else %}
+      <span class="dm-product-card__placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+      {% endif %}
+    </div>
+    <div>
+      <h2>{{product.name}}</h2>
+      <p class="text-muted">Thương hiệu: <strong>{{product.brand_name}}</strong> • Danh mục: {{product.category_name}}</p>
+
+      <h5 class="dm-section-title">Biến thể</h5>
+      <table class="table">
+        <thead><tr><th>SKU</th><th>Phiên bản</th><th>Giá</th><th>Tồn</th><th></th></tr></thead>
+        <tbody>
+          {% for v in product.variants %}
+          <tr>
+            <td><code>{{v.sku}}</code></td>
+            <td>{{v.variant_name}}</td>
+            <td class="dm-price">
+              {% if v.promotion_name and v.sale_price < v.price %}
+              {{"{:,.0f}".format(v.sale_price)}} đ<br>
+              <del class="text-muted small">{{"{:,.0f}".format(v.price)}} đ</del>
+              {% else %}
+              {{"{:,.0f}".format(v.price)}} đ
+              {% endif %}
+            </td>
+            <td>
+              {% if v.stock_qty > 0 %}
+                <span class="dm-stock-ok">Còn {{v.stock_qty}}</span>
+              {% else %}
+                <span class="dm-stock-out">Hết hàng</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if v.stock_qty > 0 %}
+              <form data-add-cart data-variant-id="{{v.id}}" class="d-flex gap-2">
+                <input type="number" name="qty" value="1" min="1" max="{{v.stock_qty}}" class="form-control form-control-sm" style="width:70px">
+                <button class="btn btn-sm btn-add-cart"><i class="bi bi-cart-plus"></i> Thêm giỏ</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h5 class="dm-section-title mt-4">Thông số kỹ thuật</h5>
+      <table class="table table-sm">
+        {% for s in product.specs %}
+        <tr><th>{{s.name}}</th><td>{{s.value}} {{s.unit or ''}}</td></tr>
+        {% else %}
+        <tr><td class="text-muted">Chưa cập nhật thông số</td></tr>
+        {% endfor %}
+      </table>
+
+      <h5 class="dm-section-title mt-4">Đánh giá sản phẩm</h5>
+      {% if session.get('role') == 'customer' %}
+      <form method="post" action="{{url_for('catalog.add_review', product_id=product.id)}}" class="dm-card-flat mb-3">
+        <label class="form-label" for="review-rating">Điểm đánh giá</label>
+        <select id="review-rating" name="rating" class="form-select mb-2" required>
+          <option value="5">5 — Rất hài lòng</option>
+          <option value="4">4 — Hài lòng</option>
+          <option value="3">3 — Bình thường</option>
+          <option value="2">2 — Chưa hài lòng</option>
+          <option value="1">1 — Không hài lòng</option>
+        </select>
+        <label class="form-label" for="review-comment">Nhận xét</label>
+        <textarea id="review-comment" name="comment" maxlength="2000" rows="3" class="form-control mb-2"></textarea>
+        <button class="btn btn-primary">Gửi đánh giá</button>
+        <div class="form-text">Chỉ khách đã nhận sản phẩm mới được đánh giá; mỗi khách được gửi một đánh giá.</div>
+      </form>
+      {% endif %}
+      {% for review in product.reviews %}
+      <div class="border-bottom py-2">
+        <strong>{{review.full_name}}</strong>
+        <span class="badge bg-warning text-dark">{{review.rating}}/5</span>
+        <small class="text-muted">{{review.created_at}}</small>
+        {% if review.comment %}<p class="mb-1">{{review.comment}}</p>{% endif %}
+      </div>
+      {% else %}
+      <p class="text-muted">Chưa có đánh giá.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

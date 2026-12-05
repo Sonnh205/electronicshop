@@ -1,0 +1,94 @@
+<aside class="dm-admin-sidebar" id="dm-admin-sidebar">
+  <div class="dm-admin-sidebar__brand">
+    {% if session.role == 'admin' %}
+    <i class="bi bi-shield-lock"></i> Quản trị hệ thống
+    {% elif session.role == 'manager' %}
+    <i class="bi bi-speedometer2"></i> Bảng điều khiển
+    {% elif session.role == 'sales' %}
+    <i class="bi bi-receipt"></i> Bán hàng
+    {% else %}
+    <i class="bi bi-headset"></i> Chăm sóc khách hàng
+    {% endif %}
+  </div>
+  {% if session.role == 'admin' %}
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Quản trị</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('admin.users')}}" class="{{ 'active' if (request.endpoint or '').startswith('admin.') }}">
+          <i class="bi bi-people"></i> Tài khoản</a></li>
+    </ul>
+  </div>
+  {% elif session.role == 'sales' %}
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Bán hàng</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('index')}}" class="{{ 'active' if request.endpoint == 'index' }}">
+          <i class="bi bi-house"></i> Trang chủ</a></li>
+      <li><a href="{{url_for('manager.tasks_kanban')}}" class="{{ 'active' if (request.endpoint or '').startswith('manager.tasks') }}">
+          <i class="bi bi-kanban"></i> Công việc được giao</a></li>
+      <li><a href="{{url_for('catalog.manage_products')}}" class="{{ 'active' if (request.endpoint or '').startswith('catalog.manage') }}">
+          <i class="bi bi-grid"></i> Thêm / sửa sản phẩm</a></li>
+      <li><a href="{{url_for('catalog.manage_prices')}}" class="{{ 'active' if request.endpoint == 'catalog.manage_prices' }}">
+          <i class="bi bi-tags"></i> Cập nhật giá</a></li>
+      <li><a href="{{url_for('order.manage')}}" class="{{ 'active' if (request.endpoint or '').startswith('order.manage') }}">
+          <i class="bi bi-receipt"></i> Xử lý đơn hàng</a></li>
+      <li><a href="{{url_for('inventory.list_view')}}" class="{{ 'active' if (request.endpoint or '').startswith('inventory.') }}">
+          <i class="bi bi-box-seam"></i> Quản lý kho</a></li>
+    </ul>
+  </div>
+  {% elif session.role == 'cskh' %}
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Chăm sóc khách hàng</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('index')}}" class="{{ 'active' if request.endpoint == 'index' }}">
+          <i class="bi bi-house"></i> Trang chủ</a></li>
+      <li><a href="{{url_for('manager.tasks_kanban')}}" class="{{ 'active' if (request.endpoint or '').startswith('manager.tasks') }}">
+          <i class="bi bi-kanban"></i> Công việc được giao</a></li>
+      <li><a href="{{url_for('customer.manage_customers')}}" class="{{ 'active' if (request.endpoint or '').startswith('customer.manage') }}">
+          <i class="bi bi-people"></i> Khách hàng</a></li>
+      <li><a href="{{url_for('customer.support_manage')}}" class="{{ 'active' if (request.endpoint or '').startswith('customer.support_manage') }}">
+          <i class="bi bi-headset"></i> Yêu cầu hỗ trợ</a></li>
+      <li><a href="{{url_for('warranty.manage')}}" class="{{ 'active' if (request.endpoint or '').startswith('warranty.manage') }}">
+          <i class="bi bi-shield-check"></i> Bảo hành / đổi trả</a></li>
+      <li><a href="{{url_for('promotion.manage')}}" class="{{ 'active' if (request.endpoint or '').startswith('promotion.') }}">
+          <i class="bi bi-megaphone"></i> Khuyến mãi</a></li>
+    </ul>
+  </div>
+  {% else %}
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Tổng quan</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('manager.dashboard')}}" class="{{ 'active' if request.endpoint == 'manager.dashboard' }}">
+          <i class="bi bi-house"></i> Dashboard</a></li>
+      <li><a href="{{url_for('report.revenue')}}" class="{{ 'active' if (request.endpoint or '').startswith('report.') }}">
+          <i class="bi bi-bar-chart-line"></i> Thống kê báo cáo</a></li>
+      <li><a href="{{url_for('manager.departments')}}" class="{{ 'active' if request.endpoint == 'manager.departments' }}">
+          <i class="bi bi-people"></i> Hoạt động bộ phận</a></li>
+      <li><a href="{{url_for('order.manage')}}" class="{{ 'active' if request.endpoint == 'order.manage' }}">
+          <i class="bi bi-receipt"></i> Theo dõi đơn hàng</a></li>
+      <li><a href="{{url_for('catalog.manage_products')}}" class="{{ 'active' if request.endpoint == 'catalog.manage_products' }}">
+          <i class="bi bi-grid"></i> Theo dõi sản phẩm</a></li>
+      <li><a href="{{url_for('promotion.manage')}}" class="{{ 'active' if request.endpoint == 'promotion.manage' }}">
+          <i class="bi bi-megaphone"></i> Theo dõi khuyến mãi</a></li>
+      <li><a href="{{url_for('customer.support_manage')}}" class="{{ 'active' if request.endpoint == 'customer.support_manage' }}">
+          <i class="bi bi-headset"></i> Theo dõi hỗ trợ</a></li>
+      <li><a href="{{url_for('warranty.manage')}}" class="{{ 'active' if request.endpoint == 'warranty.manage' }}">
+          <i class="bi bi-shield-check"></i> Theo dõi bảo hành</a></li>
+    </ul>
+  </div>
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Cảnh báo</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('manager.alerts')}}" class="{{ 'active' if (request.endpoint or '').startswith('manager.alerts') }}">
+          <i class="bi bi-exclamation-triangle"></i> Cảnh báo</a></li>
+    </ul>
+  </div>
+  <div class="dm-admin-sidebar__group">
+    <div class="dm-admin-sidebar__group-label">Điều phối</div>
+    <ul class="dm-admin-sidebar__menu">
+      <li><a href="{{url_for('manager.tasks_kanban')}}" class="{{ 'active' if (request.endpoint or '').startswith('manager.tasks') }}">
+          <i class="bi bi-kanban"></i> Điều phối công việc</a></li>
+    </ul>
+  </div>
+  {% endif %}
+</aside>

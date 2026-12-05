@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Thanh toán{% endblock %}
+{% block module %}checkout{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-credit-card"></i> Thanh toán</h3>
+  <div class="row">
+    <div class="col-md-7">
+      <div class="dm-checkout-form">
+        <form method="post" data-validate>
+          <div class="form-group">
+            <label class="form-label">Địa chỉ giao hàng</label>
+            <input name="address" class="form-control" value="{{form_data.get('address', '')}}" required data-label="Địa chỉ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Số điện thoại</label>
+            <input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}"
+                   minlength="10" maxlength="10" class="form-control" required
+                   value="{{form_data.get('phone', '')}}"
+                   data-label="Số điện thoại" data-digits-only>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="checkout-voucher">Mã giảm giá (không bắt buộc)</label>
+            <select id="checkout-voucher" name="voucher" class="form-select">
+              <option value="">Không sử dụng mã giảm giá</option>
+              {% for voucher in vouchers %}
+              <option value="{{voucher.code}}"
+                      {% if voucher.code == voucher_code %}selected{% endif %}
+                      {% if cart_subtotal < voucher.min_order %}disabled{% endif %}>
+                {{voucher.code}} — giảm
+                {% if voucher.type == 'percent' %}{{voucher.value|float}}%{% else %}{{'{:,.0f}'.format(voucher.value)}} đ{% endif %}
+                (đơn tối thiểu {{'{:,.0f}'.format(voucher.min_order)}} đ)
+                {% if cart_subtotal < voucher.min_order %} — chưa đủ điều kiện{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+            {% if not vouchers %}
+            <div class="form-text">Hiện không có mã giảm giá còn hiệu lực cho tài khoản của bạn.</div>
+            {% endif %}
+          </div>
+          <h6 class="mt-4">Phương thức thanh toán</h6>
+          <div class="dm-payment-method">
+            <label><input type="radio" name="payment_method" value="cod" checked> <span>Thanh toán khi nhận hàng (COD)</span></label>
+            {% if vnpay_enabled %}
+            <label class="d-block mt-2">
+              <input type="radio" name="payment_method" value="vnpay">
+              <span>VNPay Sandbox — thẻ ATM nội địa</span>
+            </label>
+            <p class="small text-muted mt-1">
+              Chọn NCB trên trang VNPay và dùng thẻ test; không quét QR.
+            </p>
+            {% else %}
+            <label class="d-block mt-2 text-muted">
+              <input type="radio" disabled>
+              <span>VNPay Sandbox — thẻ ATM nội địa</span>
+              <span class="badge bg-secondary">Chưa cấu hình</span>
+            </label>
+            <p class="small text-muted mt-1">
+              Cần TMN Code và Hash Secret do VNPay cấp.
+            </p>
+            {% endif %}
+          </div>
+          <button class="btn btn-success w-100 mt-4">Xác nhận đặt hàng</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="dm-cart-summary">
+        <h5>Thông tin</h5>
+        <p class="small text-muted">
+          Đơn hàng sẽ được xác nhận trong vòng 30 phút.<br>
+          Phí vận chuyển: <span data-ship-fee>30.000 đ</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

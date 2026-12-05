@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dm-admin-layout">
+  {% include "partials/_manager_sidebar.html" %}
+
+  <main class="dm-admin-main">
+    {% include "partials/_manager_sidebar_toggle.html" %}
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+{% include "partials/_manager_sidebar_script.html" %}
+{% endblock %}

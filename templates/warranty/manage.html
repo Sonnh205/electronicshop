@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Theo dõi bảo hành' if session.get('role') == 'manager' else 'Quản lý bảo hành' }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="dm-page-title">{{ 'Theo dõi bảo hành và đổi trả' if session.get('role') == 'manager' else 'Quản lý bảo hành và đổi trả' }}</h2>
+  {% if session.get('role') == 'manager' %}
+  <p class="text-muted">Chế độ theo dõi — quản lý không xử lý phiếu tại đây.</p>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Mã</th><th>Khách hàng</th><th>Sản phẩm</th><th>Yêu cầu</th><th>Chẩn đoán</th><th>{{ 'Kết quả' if session.get('role') == 'manager' else 'Cập nhật' }}</th></tr></thead>
+      <tbody>
+      {% for ticket in tickets %}
+      {% set warranty_status_labels = {
+        'received': 'Mới tiếp nhận',
+        'diagnosing': 'Đang kiểm tra',
+        'approved': 'Đã duyệt',
+        'repaired': 'Đã sửa chữa',
+        'replaced': 'Đã đổi mới',
+        'refunded': 'Đã hoàn tiền',
+        'rejected': 'Đã từ chối',
+        'closed': 'Đã đóng'
+      } %}
+      <tr>
+        <td>#{{ticket.id}}<br><small>{{warranty_status_labels.get(ticket.status, ticket.status)}}</small></td>
+        <td>{{ticket.customer_name or ticket.customer_username}}<br>Đơn #{{ticket.order_id}}</td>
+        <td>{{ticket.product_name}}<br><code>{{ticket.sku}}</code>{% if ticket.serial %}<br>{{ticket.serial}}{% endif %}</td>
+        <td>{{ticket.type}}</td>
+        <td>{{ticket.diagnosis or '—'}}</td>
+        <td>
+          {% if session.get('role') != 'manager' %}
+          <form method="post" action="{{url_for('warranty.update_ticket', ticket_id=ticket.id)}}" class="d-grid gap-2">
+            <select name="status" class="form-select form-select-sm" required>
+              {% if ticket.status == 'received' %}
+              <option value="diagnosing">Đang kiểm tra</option>
+              <option value="rejected">Từ chối</option>
+              {% elif ticket.status == 'diagnosing' %}
+                {% if ticket.type == 'repair' %}<option value="repaired">Đã sửa</option>
+                {% elif ticket.type == 'replace' %}<option value="replaced">Đã đổi mới</option>
+                {% elif ticket.type == 'refund' %}<option value="refunded">Đã hoàn tiền</option>{% endif %}
+              <option value="rejected">Từ chối</option>
+              {% else %}
+              <option value="closed">Đóng phiếu</option>
+              {% endif %}
+            </select>
+            <textarea name="diagnosis" class="form-control form-control-sm" rows="2" placeholder="Chẩn đoán">{{ticket.diagnosis or ''}}</textarea>
+            <input name="resolution" class="form-control form-control-sm" value="{{ticket.resolution or ''}}" placeholder="Kết quả xử lý">
+            <button class="btn btn-sm btn-primary">Lưu kết quả</button>
+          </form>
+          {% else %}
+          {{ticket.resolution or 'Chưa có kết quả xử lý'}}
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted">Chưa có phiếu bảo hành.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

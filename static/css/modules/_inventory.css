@@ -1,0 +1,6 @@
+.dm-stock-low { color: var(--dm-stock-low); font-weight: 700; }
+.dm-stock-out { color: var(--dm-stock-out); font-weight: 700; text-decoration: line-through; }
+.dm-stock-ok { color: var(--dm-stock-ok); font-weight: 600; }
+.dm-movement-import { color: var(--dm-success); }
+.dm-movement-export { color: var(--dm-danger); }
+.dm-movement-adjust { color: var(--dm-warning); }

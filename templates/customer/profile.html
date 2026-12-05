@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Tài khoản{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-person"></i> Thông tin tài khoản</h3>
+  <div class="dm-profile-card">
+    <form method="post" action="{{url_for('customer.update_profile')}}" class="dm-form" data-validate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Tên đăng nhập</label>
+        <input id="username" class="form-control" value="{{c.user.username}}" readonly>
+      </div>
+      <div class="mb-3">
+        <label for="full_name" class="form-label">Họ và tên</label>
+        <input id="full_name" name="full_name" class="form-control"
+               value="{{c.user.full_name}}" maxlength="100" required readonly>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" name="email" type="email" class="form-control"
+               value="{{c.user.email or ''}}" maxlength="100" readonly>
+      </div>
+      <div class="mb-3">
+        <label for="phone" class="form-label">Số điện thoại</label>
+        <input id="phone" name="phone" type="tel" class="form-control"
+               value="{{c.user.phone or ''}}" maxlength="20" readonly>
+      </div>
+      {% if c.user.department_name %}
+      <p class="text-muted">Bộ phận: {{c.user.department_name}}</p>
+      {% endif %}
+      <p class="text-muted">Trạng thái: {{c.user.status}}</p>
+      <button type="button" class="btn btn-outline-primary" id="profile-edit">
+        <i class="bi bi-pencil"></i> Chỉnh sửa
+      </button>
+      <button type="submit" class="btn btn-primary" id="profile-save" hidden>
+        <i class="bi bi-save"></i> Lưu thông tin
+      </button>
+      <button type="button" class="btn btn-outline-secondary" id="profile-cancel" hidden>
+        Hủy
+      </button>
+    </form>
+
+    {% if c.user.role == 'customer' and c.customer %}
+    <hr>
+    <h5>Thông tin thành viên</h5>
+    <p>Hạng thành viên:
+      <span class="dm-profile-tier dm-profile-tier--{{c.customer.tier}}">{{c.customer.tier|upper}}</span>
+    </p>
+    <p>Điểm tích lũy: <strong>{{c.customer.points}}</strong></p>
+    <p>Tổng chi tiêu:
+      <strong class="dm-price">{{"{:,.0f}".format(c.customer.total_spent or 0)}} đ</strong>
+    </p>
+    <h5 class="mt-4">Địa chỉ</h5>
+    {% for a in c.addresses %}
+    <div class="dm-address-item {% if a.is_default %}is-default{% endif %}">
+      {{a.detail}}, {{a.ward}}, {{a.district}}, {{a.province}}
+    </div>
+    {% else %}
+    <p class="text-muted">Chưa có địa chỉ.</p>
+    {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (() => {
+    const form = document.querySelector(".dm-profile-card form");
+    const fields = form?.querySelectorAll("#full_name, #email, #phone");
+    const editButton = document.getElementById("profile-edit");
+    const saveButton = document.getElementById("profile-save");
+    const cancelButton = document.getElementById("profile-cancel");
+
+    const setEditing = (editing) => {
+      fields?.forEach((field) => { field.readOnly = !editing; });
+      editButton.hidden = editing;
+      saveButton.hidden = !editing;
+      cancelButton.hidden = !editing;
+    };
+
+    editButton?.addEventListener("click", () => setEditing(true));
+    cancelButton?.addEventListener("click", () => {
+      form.reset();
+      setEditing(false);
+    });
+  })();
+</script>
+{% endblock %}

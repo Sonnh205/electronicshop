@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import product_card %}
+
+{% block content %}
+<div class="container dm-home-page">
+  <a class="dm-hero" href="{{url_for('catalog.list_products_view')}}" aria-label="Khám phá sản phẩm tại Điện Tử Shop">
+    <img src="{{url_for('home_banner')}}" alt="Banner giới thiệu sản phẩm">
+    <span class="dm-hero__overlay">
+      <span class="dm-hero__title">Chào mừng đến Điện Tử Shop</span>
+      <span class="dm-hero__subtitle">Khám phá thiết bị và ưu đãi mới nhất</span>
+      <span class="btn btn-primary">Mua sắm ngay</span>
+    </span>
+  </a>
+  <section class="dm-home-deals" aria-label="Sản phẩm khuyến mãi">
+    <div class="dm-home-tabs" role="tablist" aria-label="Danh sách sản phẩm">
+      <button class="dm-home-tab{% if sale_products %} active{% endif %}" id="home-sale-tab" data-bs-toggle="tab" data-bs-target="#home-sale" type="button" role="tab" aria-controls="home-sale" aria-selected="{{'true' if sale_products else 'false'}}">Deal đang sale</button>
+      <button class="dm-home-tab{% if not sale_products %} active{% endif %}" id="home-featured-tab" data-bs-toggle="tab" data-bs-target="#home-featured" type="button" role="tab" aria-controls="home-featured" aria-selected="{{'false' if sale_products else 'true'}}">Sản phẩm nổi bật</button>
+      <button class="dm-home-tab" id="home-new-tab" data-bs-toggle="tab" data-bs-target="#home-new" type="button" role="tab" aria-controls="home-new" aria-selected="false">Hàng mới về</button>
+    </div>
+    <div class="tab-content dm-home-tab-content">
+      <div class="tab-pane fade{% if sale_products %} show active{% endif %}" id="home-sale" role="tabpanel" aria-labelledby="home-sale-tab" tabindex="0">
+        <div class="dm-home-product-grid">
+          {% for p in sale_products %}{{ product_card(p) }}{% else %}
+          <p class="dm-home-empty">Chưa có sản phẩm thuộc chương trình khuyến mãi đang hoạt động.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="tab-pane fade{% if not sale_products %} show active{% endif %}" id="home-featured" role="tabpanel" aria-labelledby="home-featured-tab" tabindex="0">
+        <div class="dm-home-product-grid">
+          {% for p in featured_products %}{{ product_card(p) }}{% else %}
+          <p class="dm-home-empty">Chưa có sản phẩm nổi bật.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="tab-pane fade" id="home-new" role="tabpanel" aria-labelledby="home-new-tab" tabindex="0">
+        <div class="dm-home-product-grid">
+          {% for p in new_products %}{{ product_card(p) }}{% else %}
+          <p class="dm-home-empty">Chưa có sản phẩm mới.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="dm-home-all-link"><a class="btn btn-outline-primary" href="{{url_for('catalog.list_products_view')}}">Xem tất cả sản phẩm</a></div>
+</div>
+{% endblock %}

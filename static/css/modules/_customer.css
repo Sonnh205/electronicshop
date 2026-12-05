@@ -1,0 +1,22 @@
+.dm-profile-card { background: #fff; border-radius: var(--dm-radius-md); padding: var(--dm-space-lg); box-shadow: var(--dm-shadow-sm); }
+.dm-profile-tier {
+    display: inline-block;
+    padding: var(--dm-space-xs) var(--dm-space-md);
+    border-radius: var(--dm-radius-pill);
+    font-size: var(--dm-fs-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+}
+.dm-profile-tier--bronze { background: #a06a3e; }
+.dm-profile-tier--silver { background: #b6b6b6; }
+.dm-profile-tier--gold { background: #ffb800; color: #212529; }
+.dm-profile-tier--platinum { background: #6f42c1; }
+.dm-address-item {
+    border: 1px solid var(--dm-border);
+    border-radius: var(--dm-radius-md);
+    padding: var(--dm-space-md);
+    margin-bottom: var(--dm-space-sm);
+    font-size: var(--dm-fs-sm);
+}
+.dm-address-item.is-default { border-color: var(--dm-primary); background: var(--dm-primary-light); }

@@ -1,0 +1,33 @@
+{% extends "layouts/print_base.html" %}
+{% block title %}Phiếu {{movement.type}} #{{movement.id}}{% endblock %}
+
+{% block print_content %}
+<div class="container mt-4 dm-print-container">
+  <div class="mb-3 no-print">
+    <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> In phiếu</button>
+  </div>
+  <div class="dm-invoice-header">
+    <div>
+      <h1>ĐIỆN TỬ SHOP</h1>
+      <p>Kho: {{movement.warehouse_name}}</p>
+    </div>
+    <div class="meta">
+      <p><strong>PHIẾU {{movement.type}}</strong></p>
+      <p>Số: {{movement.type}}-{{ '%06d'|format(movement.id) }}</p>
+      <p>Ngày: {{movement.created_at}}</p>
+    </div>
+  </div>
+  <p>Lý do: {{movement.reason or '—'}}</p>
+  <table>
+    <thead><tr><th>STT</th><th>SKU</th><th>Tên</th><th>SL</th><th>Đơn vị</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>{{movement.sku}}</td><td>{{movement.variant_name}}</td>
+          <td style="text-align:center">{{movement.qty}}</td><td>Cái</td></tr>
+    </tbody>
+  </table>
+  <div class="dm-signature">
+    <div class="box"><strong>Người lập phiếu</strong><br>(Ký, ghi rõ họ tên)</div>
+    <div class="box"><strong>Người nhận hàng</strong><br>(Ký, ghi rõ họ tên)</div>
+  </div>
+</div>
+{% endblock %}

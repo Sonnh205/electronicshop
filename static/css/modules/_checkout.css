@@ -1,0 +1,18 @@
+.dm-checkout-form {
+    background: #fff;
+    border-radius: var(--dm-radius-md);
+    padding: var(--dm-space-lg);
+    box-shadow: var(--dm-shadow-sm);
+}
+.dm-payment-method { display: flex; flex-direction: column; gap: var(--dm-space-sm); }
+.dm-payment-method label {
+    display: flex;
+    align-items: center;
+    gap: var(--dm-space-sm);
+    padding: var(--dm-space-sm) var(--dm-space-md);
+    border: 2px solid var(--dm-border);
+    border-radius: var(--dm-radius-md);
+    cursor: pointer;
+    transition: var(--dm-transition);
+}
+.dm-payment-method label:hover { border-color: var(--dm-primary); }

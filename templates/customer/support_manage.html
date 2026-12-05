@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Theo dõi hỗ trợ' if session.get('role') == 'manager' else 'Quản lý hỗ trợ' }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="dm-page-title">{{ 'Theo dõi yêu cầu hỗ trợ khách hàng' if session.get('role') == 'manager' else 'Yêu cầu hỗ trợ khách hàng' }}</h2>
+  {% if session.get('role') == 'manager' %}
+  <p class="text-muted">Chế độ theo dõi — quản lý không xử lý yêu cầu tại đây.</p>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Mã</th><th>Khách hàng</th><th>Đơn</th><th>Nội dung</th><th>Đang xử lý</th><th>{{ 'Trạng thái' if session.get('role') == 'manager' else 'Cập nhật' }}</th></tr></thead>
+      <tbody>
+      {% for ticket in tickets %}
+        {% set support_status_labels = {
+          'open': 'Mới tiếp nhận',
+          'in_progress': 'Đang xử lý',
+          'resolved': 'Đã giải quyết',
+          'closed': 'Đã đóng'
+        } %}
+        <tr>
+          <td>#{{ticket.id}}</td>
+          <td>{{ticket.customer_name or ticket.customer_username}}</td>
+          <td>{{ticket.order_id or '—'}}</td>
+          <td><strong>{{ticket.subject}}</strong><br>{{ticket.content}}</td>
+          <td>{{ticket.assigned_username or 'Chưa nhận'}}</td>
+          <td>
+            {% if session.get('role') != 'manager' %}
+            <form method="post" action="{{url_for('customer.update_support', ticket_id=ticket.id)}}" class="d-flex gap-2">
+              <select name="status" class="form-select form-select-sm">
+                {% for status in ['open','in_progress','resolved','closed'] %}
+                <option value="{{status}}" {% if ticket.status == status %}selected{% endif %}>{{status}}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm btn-primary" title="Cập nhật và nhận xử lý">Lưu</button>
+            </form>
+            {% else %}
+            {{support_status_labels.get(ticket.status, ticket.status)}}
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted">Chưa có yêu cầu hỗ trợ.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

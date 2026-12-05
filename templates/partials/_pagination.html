@@ -1,0 +1,77 @@
+{# Hiển thị phân trang
+   Dùng: {% include "partials/_pagination.html" %} khi truyền biến `pagination` với:
+     - pagination.page       (int, trang hiện tại)
+     - pagination.pages      (int, tổng số trang)
+     - pagination.total      (int, tổng bản ghi — optional)
+     - pagination.per_page   (int, số bản ghi/trang — optional)
+   Các query param khác (filter, sort...) sẽ được giữ nguyên tự động.
+#}
+{% if pagination and pagination.pages and pagination.pages > 1 %}
+{% set current = pagination.page or 1 %}
+{% set total = pagination.pages %}
+
+{# Lấy các query param hiện tại để build URL giữ filter #}
+{% set qs_args = request.args.to_dict() %}
+{% set _ = qs_args.pop('page', None) %}
+
+<nav class="d-flex flex-column align-items-center mt-4" aria-label="Phân trang">
+  <ul class="pagination mb-1">
+    {# Nút Trước #}
+    <li class="page-item {% if current <= 1 %}disabled{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ current - 1 if current > 1 else 1 }}"
+         aria-label="Trang trước">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    </li>
+
+    {# Cửa sổ trang: hiển thị tối đa 5 trang quanh trang hiện tại #}
+    {% set start = [1, current - 2]|max %}
+    {% set end = [total, start + 4]|min %}
+    {% if end - start < 4 %}
+      {% set start = [1, end - 4]|max %}
+    {% endif %}
+
+    {% if start > 1 %}
+      <li class="page-item">
+        <a class="page-link" href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page=1">1</a>
+      </li>
+      {% if start > 2 %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endif %}
+
+    {% for p in range(start, end + 1) %}
+    <li class="page-item {% if p == current %}active{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ p }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+
+    {% if end < total %}
+      {% if end < total - 1 %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+      <li class="page-item">
+        <a class="page-link" href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ total }}">{{ total }}</a>
+      </li>
+    {% endif %}
+
+    {# Nút Sau #}
+    <li class="page-item {% if current >= total %}disabled{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ current + 1 if current < total else total }}"
+         aria-label="Trang sau">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+
+  {% if pagination.total %}
+  <small class="text-muted">
+    Trang {{ current }} / {{ total }}
+    {% if pagination.total %} — {{ pagination.total }} bản ghi{% endif %}
+  </small>
+  {% endif %}
+</nav>
+{% endif %}

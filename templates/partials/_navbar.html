@@ -1,0 +1,134 @@
+<nav class="navbar navbar-expand-xl dm-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <i class="bi bi-phone"></i> Điện Tử Shop
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav">
+        {% if session.role in ('manager', 'sales', 'cskh') %}
+        <li class="nav-item dm-nav-item-manager">
+          <a class="nav-link" href="{% if session.role == 'manager' %}{{url_for('manager.dashboard')}}{% else %}{{url_for('index')}}{% endif %}">
+            {% if session.role == 'manager' %}
+            <i class="bi bi-speedometer2"></i> Quản lý
+            {% elif session.role == 'sales' %}
+            <i class="bi bi-receipt"></i> Bán hàng
+            {% else %}
+            <i class="bi bi-headset"></i> Chăm sóc khách hàng
+            {% endif %}
+          </a>
+        </li>
+        {% elif session.role not in ('admin', 'manager', 'sales', 'cskh') %}
+        <li class="nav-item"><a class="nav-link" href="/catalog/"><i class="bi bi-grid"></i> Sản phẩm</a></li>
+        {% if session.role != 'customer' %}
+        <li class="nav-item"><a class="nav-link" href="/warranty/lookup"><i class="bi bi-shield-check"></i> Bảo hành</a></li>
+        {% endif %}
+        {% endif %}
+        {% if session.role == 'admin' %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{url_for('admin.users')}}"><i class="bi bi-people"></i> Tài khoản</a>
+        </li>
+        {% endif %}
+      </ul>
+      {% if session.get('role') in (none, 'customer') %}
+      <form class="dm-navbar-search" method="get" action="{{url_for('catalog.list_products_view')}}" role="search">
+        <input
+          class="form-control"
+          type="search"
+          name="q"
+          value="{{request.args.get('q', '')}}"
+          placeholder="Tìm kiếm sản phẩm..."
+          aria-label="Tìm kiếm sản phẩm"
+          required
+        >
+        <button class="btn" type="submit" aria-label="Tìm kiếm">
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </button>
+      </form>
+      {% endif %}
+      <ul class="navbar-nav ms-auto">
+        {% if session.username %}
+        <li class="nav-item dropdown dm-notification-dropdown">
+          <a class="nav-link dm-notification-toggle" href="{{url_for('notifications.index')}}"
+             id="dm-notification-toggle" role="button" data-bs-toggle="dropdown"
+             aria-expanded="false" aria-label="Thông báo"
+             data-api-url="{{url_for('notifications.recent')}}">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span class="dm-notification-badge" id="dm-notification-count" hidden></span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end dm-notification-menu" aria-labelledby="dm-notification-toggle">
+            <div class="dm-notification-menu__header">
+              <strong>Thông báo</strong>
+              <button type="button" id="dm-notification-mark-all" hidden>Đọc tất cả</button>
+            </div>
+            <div class="dm-notification-menu__list" id="dm-notification-list" aria-live="polite">
+              <p class="dm-notification-menu__empty">Đang tải thông báo…</p>
+            </div>
+            <a class="dm-notification-menu__footer" href="{{url_for('notifications.index')}}">Xem tất cả thông báo</a>
+          </div>
+        </li>
+        {% if session.role in ('manager', 'sales', 'cskh') %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person"></i> Tài khoản
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{url_for('customer.profile')}}">{{session.get('full_name') or session.username}}</a></li>
+            <li><a class="dropdown-item" href="{{url_for('auth.logout')}}"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+          </ul>
+        </li>
+        {% else %}
+        {% if session.role == 'customer' %}
+        <li class="nav-item"><a class="nav-link" href="{{url_for('promotion.customer_vouchers')}}"><i class="bi bi-ticket-perforated"></i> Mã giảm giá</a></li>
+        <li class="nav-item"><a class="nav-link" href="/cart/">
+          <i class="bi bi-cart3"></i> Giỏ hàng
+          <span data-cart-count class="dm-nav-badge" style="display:none">0</span>
+        </a></li>
+        <li class="nav-item"><a class="nav-link" href="/order/history"><i class="bi bi-receipt"></i> Đơn hàng của tôi</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="/customer/profile"><i class="bi bi-person"></i> {{session.get('full_name') or session.username}}</a></li>
+        <li class="nav-item"><a class="nav-link" href="/auth/logout"><i class="bi bi-box-arrow-right"></i></a></li>
+        {% endif %}
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="/auth/login"><i class="bi bi-person"></i> Đăng nhập</a></li>
+        <li class="nav-item"><a class="nav-link" href="/auth/register"><i class="bi bi-person-plus"></i> Đăng ký</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% if session.get('role') in (none, 'customer') and nav_categories %}
+<nav class="dm-category-nav" aria-label="Danh mục sản phẩm">
+  <div class="container">
+    <ul class="dm-category-list">
+      {% for category in nav_categories %}
+      <li class="dm-category-item{% if category.children %} dropdown{% endif %}">
+        <a class="dm-category-link" href="{{url_for('catalog.list_products_view', category_id=category.id)}}">
+          {% if category.slug == 'dien-thoai' %}<i class="bi bi-phone" aria-hidden="true"></i>
+          {% elif category.slug == 'laptop' %}<i class="bi bi-laptop" aria-hidden="true"></i>
+          {% elif category.slug == 'phu-kien' %}<i class="bi bi-headphones" aria-hidden="true"></i>
+          {% elif category.slug == 'smartwatch' %}<i class="bi bi-smartwatch" aria-hidden="true"></i>
+          {% elif category.slug == 'dong-ho' %}<i class="bi bi-watch" aria-hidden="true"></i>
+          {% elif category.slug == 'tablet' %}<i class="bi bi-tablet" aria-hidden="true"></i>
+          {% elif category.slug == 'man-hinh' %}<i class="bi bi-display" aria-hidden="true"></i>
+          {% else %}<i class="bi bi-grid" aria-hidden="true"></i>{% endif %}
+          <span>{{category.name}}</span>
+        </a>
+        {% if category.children %}
+        <button class="dm-category-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mở danh mục con của {{category.name}}">
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu">
+          {% for child in category.children %}
+          <li><a class="dropdown-item" href="{{url_for('catalog.list_products_view', category_id=child.id)}}">{{child.name}}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
+{% endif %}

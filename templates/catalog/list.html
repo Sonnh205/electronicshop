@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import product_card %}
+
+{% block title %}Sản phẩm{% endblock %}
+{% block module %}catalog{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-grid"></i> Danh sách sản phẩm</h3>
+  <form class="dm-filter-form" method="get" action="{{url_for('catalog.list_products_view')}}">
+    {% if keyword %}<input type="hidden" name="q" value="{{keyword}}">{% endif %}
+    <input name="min_price" type="number" min="0" value="{{min_price if min_price is not none else ''}}" class="form-control" placeholder="Giá từ" aria-label="Giá thấp nhất">
+    <input name="max_price" type="number" min="0" value="{{max_price if max_price is not none else ''}}" class="form-control" placeholder="Đến" aria-label="Giá cao nhất">
+    <select name="category_id" class="form-select" aria-label="Danh mục">
+      <option value="">Tất cả danh mục</option>
+      {% for category in categories %}
+      <option value="{{category.id}}" {% if category.id == category_id %}selected{% endif %}>{{category.name}}</option>
+      {% endfor %}
+    </select>
+    <select name="brand_id" class="form-select" aria-label="Thương hiệu">
+      <option value="">Tất cả thương hiệu</option>
+      {% for brand in brands %}
+      <option value="{{brand.id}}" {% if brand.id == brand_id %}selected{% endif %}>{{brand.name}}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" class="form-select" aria-label="Sắp xếp">
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Mới nhất</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Giá tăng dần</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Giá giảm dần</option>
+    </select>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Tìm sản phẩm</button>
+    {% if keyword or min_price is not none or max_price is not none or brand_id or category_id %}
+    <a class="btn btn-outline-secondary" href="{{url_for('catalog.list_products_view')}}">Xóa lọc</a>
+    {% endif %}
+  </form>
+  <div class="dm-catalog-grid">
+    {% for p in products %}
+      {{ product_card(p, show_compare=true) }}
+    {% else %}
+      <p class="text-muted">Không tìm thấy sản phẩm phù hợp.</p>
+    {% endfor %}
+  </div>
+  <div class="position-fixed bottom-0 end-0 m-3">
+    <button id="btn-compare" class="btn btn-primary" disabled>So sánh (0)</button>
+  </div>
+</div>
+{% endblock %}

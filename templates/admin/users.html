@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Quản lý tài khoản{% endblock %}
+{% block content %}
+<div class="dm-manager-dashboard dm-role-dashboard">
+  <header class="dm-dashboard-header">
+    <div>
+      <p class="dm-dashboard-eyebrow">QUẢN TRỊ HỆ THỐNG</p>
+      <h1>Quản lý tài khoản</h1>
+      <p class="dm-dashboard-subtitle">Tạo mới, cập nhật trạng thái và tra cứu người dùng</p>
+    </div>
+    <a class="dm-dashboard-action" href="{{url_for('admin.create_user')}}">
+      <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm tài khoản
+    </a>
+  </header>
+
+  <section class="dm-dashboard-kpis dm-account-kpis" aria-label="Thống kê tài khoản">
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--revenue">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Tổng tài khoản</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{account_stats.total}} <small>tài khoản</small></p>
+      <p class="dm-dashboard-kpi__note">Bao gồm hồ sơ lưu lịch sử</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--profit">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Đang hoạt động</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{account_stats.active}} <small>tài khoản</small></p>
+      <p class="dm-dashboard-kpi__note">Có thể đăng nhập hệ thống</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--orders">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Đã khóa / vô hiệu hóa</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-person-lock" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{account_stats.inactive}} <small>tài khoản</small></p>
+      <p class="dm-dashboard-kpi__note">Lịch sử và dữ liệu được giữ lại</p>
+    </article>
+  </section>
+
+  <article class="dm-dashboard-panel dm-account-panel">
+    <div class="dm-dashboard-panel__header">
+      <div>
+        <p class="dm-dashboard-panel__eyebrow">DANH SÁCH NGƯỜI DÙNG</p>
+        <h2>Tài khoản hệ thống</h2>
+      </div>
+      <span class="dm-dashboard-count">{{users|length}} bản ghi</span>
+    </div>
+    <p class="dm-account-note">Tài khoản đã gộp sẽ bị khóa đăng nhập nhưng vẫn được lưu để tra cứu lịch sử; các dữ liệu liên quan được chuyển sang tài khoản chuẩn.</p>
+    <div class="table-responsive">
+      <table class="table dm-admin-table dm-account-table align-middle">
+        <thead>
+          <tr><th>ID</th><th>Tài khoản</th><th>Họ tên</th><th>Email / Điện thoại</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{u.id}}</td>
+            <td><strong>{{u.username}}</strong></td>
+            <td>{{u.full_name}}</td>
+            <td>{{u.email or '—'}}<br><small class="text-muted">{{u.phone or '—'}}</small></td>
+            <td>
+              <span class="dm-role-badge">{{u.role}}</span>
+              {% if u.merged_into %}<br><small class="text-muted">Đã gộp vào {{u.merged_into}}</small>{% endif %}
+            </td>
+            <td>
+              {% if u.status == 'active' %}<span class="badge bg-success">Hoạt động</span>
+              {% elif u.status == 'banned' %}<span class="badge bg-danger">Bị khóa</span>
+              {% else %}<span class="badge bg-secondary">Đã vô hiệu hóa</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                {% if not u.merged_into %}
+                <a class="btn btn-sm btn-outline-primary" href="{{url_for('admin.edit_user', user_id=u.id)}}">Sửa</a>
+                {% endif %}
+                {% if u.status == 'active' and u.id != session.get('user_id') %}
+                <form method="post" action="{{url_for('admin.delete_user', user_id=u.id)}}" onsubmit="return confirm('Vô hiệu hóa tài khoản {{u.username}}? Tài khoản không thể đăng nhập nhưng dữ liệu lịch sử sẽ được giữ lại.')">
+                  <button class="btn btn-sm btn-outline-danger">Vô hiệu hóa</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">Chưa có tài khoản.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

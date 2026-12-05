@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Kết quả thanh toán{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <div class="dm-cart-summary text-center">
+    <h3 class="dm-page-title">
+      {% if success %}
+      <i class="bi bi-check-circle text-success"></i> Thanh toán thành công
+      {% else %}
+      <i class="bi bi-exclamation-circle text-warning"></i> Thanh toán chưa hoàn tất
+      {% endif %}
+    </h3>
+    <p>{{message}}</p>
+    {% if order_id %}<p>Mã đơn hàng: <strong>#{{order_id}}</strong></p>{% endif %}
+    <a class="btn btn-primary" href="{{url_for('order.history')}}">Xem đơn hàng</a>
+  </div>
+</div>
+{% endblock %}

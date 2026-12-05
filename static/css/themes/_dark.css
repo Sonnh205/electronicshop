@@ -1,0 +1,20 @@
+body.dm-dark {
+    --dm-bg: #121212;
+    --dm-bg-card: #1e1e1e;
+    --dm-border: #333;
+    --dm-text: #e8e8e8;
+    --dm-text-muted: #999;
+    background-color: var(--dm-bg);
+    color: var(--dm-text);
+}
+body.dm-dark .card,
+body.dm-dark .dm-dashboard-section,
+body.dm-dark .dm-product-card,
+body.dm-dark .table,
+body.dm-dark .dm-profile-card {
+    background: var(--dm-bg-card);
+    color: var(--dm-text);
+}
+body.dm-dark .table thead th { background: #2a2a2a; color: #ccc; }
+body.dm-dark .form-control,
+body.dm-dark .form-select { background: #2a2a2a; color: var(--dm-text); border-color: #444; }

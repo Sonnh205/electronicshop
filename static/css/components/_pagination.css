@@ -1,0 +1,9 @@
+.pagination { gap: 4px; }
+.pagination .page-link {
+    border: 1px solid var(--dm-border);
+    border-radius: var(--dm-radius-sm) !important;
+    color: var(--dm-text);
+    padding: .4rem .75rem;
+    font-size: var(--dm-fs-sm);
+}
+.pagination .page-item.active .page-link { background: var(--dm-primary); border-color: var(--dm-primary); color: #fff; }

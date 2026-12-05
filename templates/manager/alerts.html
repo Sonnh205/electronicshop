@@ -1,0 +1,23 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Cảnh báo{% endblock %}
+{% block module %}alerts{% endblock %}
+{% block admin_content %}
+<h3 class="dm-page-title"><i class="bi bi-exclamation-triangle"></i> Cảnh báo nghiệp vụ</h3>
+
+<div class="dm-alert-toolbar">
+  <button id="btn-scan-alerts" class="btn btn-warning"><i class="bi bi-arrow-clockwise"></i> Quét lại bất thường</button>
+</div>
+
+{% for a in items %}
+<div class="dm-alert-item dm-alert-item--{{a.level}}">
+  <div class="dm-alert-item__msg">
+    <span class="badge-level badge-level--{{a.level}}">{{a.level}}</span>
+    <strong>{{a.alert_type}}</strong> — {{a.message}}
+    <div class="dm-alert-item__meta">{{a.created_at}}</div>
+  </div>
+  <button class="btn btn-sm btn-secondary" data-ack-alert="{{a.id}}"><i class="bi bi-check2"></i> Đã xử lý</button>
+</div>
+{% else %}
+<div class="alert alert-info">Không có cảnh báo nào.</div>
+{% endfor %}
+{% endblock %}

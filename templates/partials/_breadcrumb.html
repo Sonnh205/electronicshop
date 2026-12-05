@@ -1,0 +1,15 @@
+{# Hiển thị breadcrumb động
+   Dùng: {% set breadcrumb = [{'label':'Trang chủ','url':'/'}, {'label':'Sản phẩm','url':'/catalog/'}, {'label': product.name}] %}
+        {% include "partials/_breadcrumb.html" %}
+#}
+{% if breadcrumb and breadcrumb|length > 0 %}
+<nav class="breadcrumb" aria-label="breadcrumb">
+  {% for item in breadcrumb %}
+    {% if loop.last %}
+    <span class="breadcrumb-item active" aria-current="page">{{item.label}}</span>
+    {% else %}
+    <a class="breadcrumb-item" href="{{item.url}}">{{item.label}}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}

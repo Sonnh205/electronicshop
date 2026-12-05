@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Giỏ hàng{% endblock %}
+{% block module %}cart{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-cart3"></i> Giỏ hàng</h3>
+  {% if items|length == 0 %}
+  <div class="dm-cart-empty">
+    <h4>Giỏ hàng trống</h4>
+    <a href="/catalog/" class="btn btn-primary mt-2">Tiếp tục mua sắm</a>
+  </div>
+  {% else %}
+  <div class="row">
+    <div class="col-md-8">
+      <table class="table dm-cart-table">
+        <thead><tr><th>Sản phẩm</th><th>Giá</th><th>SL</th><th>Thành tiền</th><th></th></tr></thead>
+        <tbody>
+          {% for i in items %}
+          <tr>
+            <td>
+              <strong>{{i.product_name}}</strong><br>
+              <small class="text-muted">{{i.variant_name}} — <code>{{i.sku}}</code></small>
+            </td>
+            <td>
+              {% if i.promotion_name and i.sale_price < i.price %}
+              <span class="dm-price">{{"{:,.0f}".format(i.sale_price)}} đ</span><br>
+              <del class="text-muted small">{{"{:,.0f}".format(i.price)}} đ</del>
+              {% else %}
+              {{"{:,.0f}".format(i.price)}} đ
+              {% endif %}
+            </td>
+            <td>{{i.qty}}</td>
+            <td class="dm-price">{{"{:,.0f}".format(i.sale_price * i.qty)}} đ</td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" data-cart-remove="{{i.id}}">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-4">
+      <div class="dm-cart-summary">
+        <h5>Tóm tắt đơn hàng</h5>
+        <div class="dm-cart-summary__row"><span>Tạm tính</span><span>{{"{:,.0f}".format(total)}} đ</span></div>
+        <div class="dm-cart-summary__total"><span>Tổng cộng</span><span>{{"{:,.0f}".format(total)}} đ</span></div>
+        <a href="/order/checkout" class="btn btn-success w-100 mt-3">
+          <i class="bi bi-credit-card"></i> Thanh toán
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

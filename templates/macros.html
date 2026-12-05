@@ -1,0 +1,183 @@
+{# ==========================================================
+   MACROS — Thành phần tái sử dụng toàn dự án
+   Dùng: {% from "macros.html" import product_card, kpi_card, ... %}
+   ========================================================== #}
+
+{# ---------- Product card ---------- #}
+{% macro product_card(p, show_compare=false) %}
+<div class="dm-product-card">
+  {% if p.promotion_name and p.sale_price < p.min_price %}
+  <span class="dm-product-card__sale-badge" title="{{p.promotion_name}}">
+    Tiết kiệm {{"{:,.0f}".format(p.discount_amount)}} đ
+  </span>
+  {% endif %}
+  {% if show_compare %}
+  <label class="p-2 small">
+    <input type="checkbox" data-compare-id="{{p.id}}"> So sánh
+  </label>
+  {% endif %}
+  <a href="/catalog/{{p.id}}" class="dm-product-card__img">
+    {% if p.image %}
+    <img src="{{p.image}}" alt="{{p.name}}">
+    {% else %}
+    <span class="dm-product-card__placeholder" aria-hidden="true">
+      {% if p.category == 'Laptop' %}<i class="bi bi-laptop"></i>
+      {% elif p.category == 'Điện thoại' %}<i class="bi bi-phone"></i>
+      {% elif p.category == 'Phụ kiện' %}<i class="bi bi-headphones"></i>
+      {% elif p.category == 'Tablet' %}<i class="bi bi-tablet"></i>
+      {% elif p.category == 'Smartwatch' or p.category == 'Đồng hồ' %}<i class="bi bi-smartwatch"></i>
+      {% elif p.category == 'Tivi' %}<i class="bi bi-tv"></i>
+      {% elif p.category == 'Gia dụng' %}<i class="bi bi-house-gear"></i>
+      {% else %}<i class="bi bi-box-seam"></i>{% endif %}
+    </span>
+    {% endif %}
+  </a>
+  <div class="dm-product-card__body">
+    <h6 class="dm-product-card__name">
+      <a href="/catalog/{{p.id}}" class="text-dark">{{p.name}}</a>
+    </h6>
+    <div class="dm-product-card__brand">
+      {{p.brand}}{% if p.category %} • {{p.category}}{% endif %}
+    </div>
+    <div class="dm-product-card__price">
+      {% if p.promotion_name and p.sale_price < p.min_price %}
+      <span>{{"{:,.0f}".format(p.sale_price)}} đ</span>
+      <del>{{"{:,.0f}".format(p.min_price)}} đ</del>
+      {% else %}
+      <span>{{"{:,.0f}".format(p.min_price)}} đ</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{# ---------- KPI card (Dashboard) ---------- #}
+{% macro kpi_card(label, value, icon, color="primary") %}
+<div class="dm-kpi-card dm-kpi-card--{{color}}">
+  <i class="bi bi-{{icon}} dm-kpi-card__icon"></i>
+  <p class="dm-kpi-card__label">{{label}}</p>
+  <p class="dm-kpi-card__value">{{value}}</p>
+</div>
+{% endmacro %}
+
+{# ---------- Order status badge ---------- #}
+{% macro order_status(status) %}
+<span class="badge badge-status badge-status--{{status}}">{{status}}</span>
+{% endmacro %}
+
+{# ---------- Approval request status badge ---------- #}
+{% macro req_status(status) %}
+<span class="dm-req-status dm-req-status--{{status}}">{{status}}</span>
+{% endmacro %}
+
+{# ---------- Alert level badge ---------- #}
+{% macro alert_level(level) %}
+<span class="badge-level badge-level--{{level}}">{{level}}</span>
+{% endmacro %}
+
+{# ---------- Stock status indicator ---------- #}
+{% macro stock_status(qty) %}
+{% if qty == 0 %}
+  <span class="dm-stock-out">Hết hàng</span>
+{% elif qty < 5 %}
+  <span class="dm-stock-low">Còn {{qty}}</span>
+{% else %}
+  <span class="dm-stock-ok">{{qty}}</span>
+{% endif %}
+{% endmacro %}
+
+{# ---------- Empty state ---------- #}
+{% macro empty_state(icon, title, hint="", action_url="", action_text="") %}
+<div class="dm-search-empty">
+  <i class="bi bi-{{icon}}" style="font-size:3rem;color:var(--dm-text-muted)"></i>
+  <h4 class="mt-3">{{title}}</h4>
+  {% if hint %}<p>{{hint}}</p>{% endif %}
+  {% if action_url %}
+  <a href="{{action_url}}" class="btn btn-primary mt-2">{{action_text}}</a>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# ---------- Money ---------- #}
+{% macro money(amount) %}
+<span class="dm-price">{{"{:,.0f}".format(amount or 0)}} đ</span>
+{% endmacro %}
+
+
+{# ---------- Breadcrumb (macro) ---------- #}
+{% macro breadcrumb_nav(items) %}
+{% if items %}
+<nav class="breadcrumb" aria-label="breadcrumb">
+  {% for item in items %}
+    {% if loop.last %}
+    <span class="breadcrumb-item active" aria-current="page">{{item.label}}</span>
+    {% else %}
+    <a class="breadcrumb-item" href="{{item.url}}">{{item.label}}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# ---------- Pagination (macro) ---------- #}
+{% macro pagination_nav(pagination) %}
+{% if pagination and pagination.pages and pagination.pages > 1 %}
+{% set current = pagination.page or 1 %}
+{% set total = pagination.pages %}
+{% set qs_args = request.args.to_dict() %}
+{% set _ = qs_args.pop('page', None) %}
+
+<nav class="d-flex flex-column align-items-center mt-4" aria-label="Phân trang">
+  <ul class="pagination mb-1">
+    <li class="page-item {% if current <= 1 %}disabled{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ current - 1 if current > 1 else 1 }}">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    </li>
+
+    {% set start = [1, current - 2]|max %}
+    {% set end = [total, start + 4]|min %}
+    {% if end - start < 4 %}
+      {% set start = [1, end - 4]|max %}
+    {% endif %}
+
+    {% if start > 1 %}
+      <li class="page-item">
+        <a class="page-link" href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page=1">1</a>
+      </li>
+      {% if start > 2 %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endif %}
+
+    {% for p in range(start, end + 1) %}
+    <li class="page-item {% if p == current %}active{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ p }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+
+    {% if end < total %}
+      {% if end < total - 1 %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+      <li class="page-item">
+        <a class="page-link" href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ total }}">{{ total }}</a>
+      </li>
+    {% endif %}
+
+    <li class="page-item {% if current >= total %}disabled{% endif %}">
+      <a class="page-link"
+         href="?{% for k,v in qs_args.items() %}{{k}}={{v}}&{% endfor %}page={{ current + 1 if current < total else total }}">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+  <small class="text-muted">
+    Trang {{ current }} / {{ total }}
+    {% if pagination.total %} — {{ pagination.total }} bản ghi{% endif %}
+  </small>
+</nav>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,68 @@
+.dm-warranty-lookup {
+    background: #fff;
+    padding: var(--dm-space-xl);
+    border-radius: var(--dm-radius-md);
+    box-shadow: var(--dm-shadow-sm);
+    max-width: 600px;
+    margin: 0 auto;
+}
+.dm-warranty-result {
+    margin-top: var(--dm-space-lg);
+    border-left: 4px solid var(--dm-success);
+    background: #f1f9f4;
+    padding: var(--dm-space-md);
+    border-radius: var(--dm-radius-sm);
+}
+.dm-customer-fabs {
+    position: fixed;
+    right: var(--dm-space-lg);
+    bottom: var(--dm-space-lg);
+    z-index: 1020;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dm-space-sm);
+}
+.dm-customer-fab {
+    display: inline-flex;
+    width: 3.75rem;
+    height: 3.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    box-shadow: var(--dm-shadow-lg);
+    font-size: 1.5rem;
+    text-decoration: none;
+    transition: var(--dm-transition);
+}
+.dm-customer-fab--support {
+    background: var(--dm-success);
+}
+.dm-customer-fab--warranty {
+    background: var(--dm-primary);
+}
+.dm-customer-fab--support:hover {
+    background: #146c43;
+    color: #fff;
+    transform: translateY(-3px);
+}
+.dm-customer-fab--warranty:hover {
+    background: var(--dm-primary-dark);
+    color: #fff;
+    transform: translateY(-3px);
+}
+.dm-customer-fab:focus-visible {
+    outline: 3px solid var(--dm-primary-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+    .dm-customer-fabs {
+        right: var(--dm-space-md);
+        bottom: var(--dm-space-md);
+    }
+    .dm-customer-fab {
+        width: 3.25rem;
+        height: 3.25rem;
+    }
+}

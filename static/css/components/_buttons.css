@@ -1,0 +1,12 @@
+.btn { border-radius: var(--dm-radius-sm); font-weight: 500; transition: var(--dm-transition); }
+.btn-primary { background-color: var(--dm-primary); border-color: var(--dm-primary); }
+.btn-primary:hover { background-color: var(--dm-primary-dark); border-color: var(--dm-primary-dark); }
+.btn-add-cart {
+    background-color: var(--dm-primary);
+    color: #fff;
+    font-weight: 600;
+    padding: var(--dm-space-sm) var(--dm-space-lg);
+    border-radius: var(--dm-radius-md);
+    border: none;
+}
+.btn-add-cart:hover { background-color: var(--dm-primary-dark); color: #fff; }

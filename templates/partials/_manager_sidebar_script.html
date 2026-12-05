@@ -1,0 +1,13 @@
+<script>
+  document.getElementById("dm-admin-toggle")?.addEventListener("click", () => {
+    document.getElementById("dm-admin-sidebar").classList.toggle("is-open");
+  });
+  document.addEventListener("click", (e) => {
+    const sidebar = document.getElementById("dm-admin-sidebar");
+    const toggle = document.getElementById("dm-admin-toggle");
+    if (!sidebar || !toggle) return;
+    if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+      sidebar.classList.remove("is-open");
+    }
+  });
+</script>

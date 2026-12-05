@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan chăm sóc khách hàng{% endblock %}
+{% block content %}
+<div class="dm-manager-dashboard dm-role-dashboard">
+  <header class="dm-dashboard-header">
+    <div>
+      <p class="dm-dashboard-eyebrow">BẢNG ĐIỀU KHIỂN DỊCH VỤ KHÁCH HÀNG</p>
+      <h1>Chăm sóc khách hàng</h1>
+      <p class="dm-dashboard-subtitle">Yêu cầu hỗ trợ, bảo hành và hoạt động chăm sóc</p>
+    </div>
+  </header>
+
+  <section class="dm-dashboard-kpis" aria-label="Chỉ số chăm sóc khách hàng">
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--revenue">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Yêu cầu chưa đóng</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-headset" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.open_tickets or 0}} <small>phiếu</small></p>
+      <p class="dm-dashboard-kpi__note">Đang mở hoặc chờ xử lý</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--orders">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Phiếu bảo hành</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-tools" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.active_warranties or 0}} <small>phiếu</small></p>
+      <p class="dm-dashboard-kpi__note">Chưa đóng hoặc từ chối</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--profit">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Đánh giá sản phẩm</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-star" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">
+        {% if stats.average_rating is not none %}{{"{:.1f}".format(stats.average_rating)}} <small>/ 5</small>
+        {% else %}— <small>/ 5</small>{% endif %}
+      </p>
+      <p class="dm-dashboard-kpi__note">Trong 30 ngày · {{stats.review_count or 0}} lượt đánh giá</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--basket">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Khách hàng</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.customer_count or 0}} <small>tài khoản</small></p>
+      <p class="dm-dashboard-kpi__note">Hồ sơ khách hàng trong hệ thống</p>
+    </article>
+  </section>
+
+  <section class="dm-role-dashboard-grid" aria-label="Yêu cầu hỗ trợ và chương trình chăm sóc">
+    <article class="dm-dashboard-panel">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">HÀNG ĐỢI DỊCH VỤ</p>
+          <h2>Yêu cầu hỗ trợ gần đây</h2>
+        </div>
+        <a class="dm-dashboard-insight-link" href="{{url_for('customer.support_manage')}}">Xem tất cả <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if recent_tickets %}
+      {% set ticket_labels = {'open': 'Chờ xử lý', 'in_progress': 'Đang xử lý', 'resolved': 'Đã giải quyết', 'closed': 'Đã đóng'} %}
+      <div class="dm-dashboard-table-wrap">
+        <table class="dm-dashboard-table">
+          <thead><tr><th scope="col">Khách hàng</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
+          <tbody>
+            {% for ticket in recent_tickets %}
+            <tr>
+              <td><strong>{{ticket.customer_name}}</strong><small>#YC{{ticket.id}}</small></td>
+              <td>{{ticket.subject}}</td>
+              <td>{{ticket.created_at.strftime("%d/%m %H:%M")}}</td>
+              <td><span class="dm-role-status dm-role-status--{{ticket.status}}">{{ticket_labels.get(ticket.status, ticket.status)}}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Chưa có yêu cầu hỗ trợ.</div>
+      {% endif %}
+    </article>
+
+    <article class="dm-dashboard-panel dm-cskh-campaigns">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">CHĂM SÓC & GIỮ CHÂN</p>
+          <h2>Khuyến mãi đang chạy</h2>
+        </div>
+        <span class="dm-dashboard-count">{{stats.active_promotion_count or 0}} chương trình</span>
+      </div>
+      {% if active_promotions %}
+      <ul class="dm-cskh-campaign-list">
+        {% for promotion in active_promotions %}
+        <li>
+          <span class="dm-cskh-campaign-list__icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+          <span><strong>{{promotion.name}}</strong><small>Kết thúc {{promotion.end_at.strftime("%d/%m/%Y")}}</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-megaphone" aria-hidden="true"></i> Hiện chưa có chương trình khuyến mãi.</div>
+      {% endif %}
+      <a class="dm-dashboard-insight-link" href="{{url_for('promotion.manage')}}">
+        Mở quản lý khuyến mãi <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </article>
+
+    <article class="dm-dashboard-panel dm-role-shortcuts">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">TÁC VỤ THƯỜNG DÙNG</p>
+          <h2>Hỗ trợ khách hàng</h2>
+        </div>
+      </div>
+      <div class="dm-role-shortcut-list">
+        <a href="{{url_for('customer.manage_customers')}}"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span><strong>Tra cứu khách hàng</strong><small>Thông tin và lịch sử mua hàng</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="{{url_for('warranty.manage')}}"><i class="bi bi-shield-check" aria-hidden="true"></i><span><strong>Bảo hành & đổi trả</strong><small>Kiểm tra phiếu đang chờ xử lý</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="{{url_for('manager.tasks_kanban')}}"><i class="bi bi-kanban" aria-hidden="true"></i><span><strong>Công việc được giao</strong><small>Cập nhật tiến độ công việc</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </div>
+    </article>
+  </section>
+</div>
+{% endblock %}

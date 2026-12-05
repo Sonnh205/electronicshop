@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Xử lý đơn hàng{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-receipt"></i> Xử lý đơn hàng</h3>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>Mã</th><th>Khách hàng</th><th>Ngày tạo</th><th>Trạng thái</th><th>Tổng tiền</th><th>Giao hàng</th><th>Thao tác</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>#{{order.id}}</td>
+          <td>{{order.customer_name or order.customer_username}}</td>
+          <td>{{order.created_at}}</td>
+          <td>{{order.status}}</td>
+          <td>{{"{:,.0f}".format(order.total_amount or 0)}} đ</td>
+          <td>
+            {% if order.shipment_id %}
+            {% set shipment_status_labels = {'created':'Đã tạo vận đơn','picked':'Đã lấy hàng','in_transit':'Đang vận chuyển','delivered':'Đã giao hàng','failed':'Giao hàng thất bại','returned':'Đã hoàn hàng'} %}
+            <div><i class="bi bi-robot"></i> {{order.carrier}} — {{shipment_status_labels.get(order.shipment_status, order.shipment_status)}}</div>
+            <div class="small text-muted">Mã vận đơn: {{order.tracking_no or 'Chưa có'}}</div>
+            {% elif order.status == 'confirmed' %}
+            <span class="text-muted"><i class="bi bi-robot"></i> Hệ thống đang tạo vận đơn</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <span class="badge text-bg-light"><i class="bi bi-robot"></i> Tự động</span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-muted">Chưa có đơn hàng.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

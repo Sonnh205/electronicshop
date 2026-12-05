@@ -1,0 +1,43 @@
+<footer class="dm-footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-5">
+        <h6>Điện Tử Shop</h6>
+        <p>Hệ thống bán lẻ đồ điện máy chính hãng — giá tốt, bảo hành uy tín.</p>
+      </div>
+      {% if session.role != 'admin' %}
+      <div class="col-md-2">
+        <h6>Mua sắm</h6>
+        <ul>
+          <li><a href="/catalog/">Sản phẩm</a></li>
+          <li><a href="/cart/">Giỏ hàng</a></li>
+        </ul>
+      </div>
+      <div class="col-md-2">
+        <h6>Hỗ trợ</h6>
+        <ul>
+          <li><a href="/warranty/lookup">Bảo hành</a></li>
+          <li><a href="/order/history">Đơn hàng</a></li>
+          <li><a href="/customer/profile">Tài khoản</a></li>
+        </ul>
+      </div>
+      {% else %}
+      <div class="col-md-2">
+        <h6>Tài khoản</h6>
+        <ul>
+          <li><a href="/customer/profile">Thông tin tài khoản</a></li>
+          <li><a href="/admin/users">Quản lý tài khoản</a></li>
+        </ul>
+      </div>
+      {% endif %}
+      <div class="col-md-3">
+        <h6>Liên hệ</h6>
+        <ul>
+          <li>Hotline: 1900 0000</li>
+          <li>Email: cskh@dienmay.vn</li>
+        </ul>
+      </div>
+    </div>
+    <div class="dm-footer-bottom">© 2025 Điện Tử Shop. All rights reserved.</div>
+  </div>
+</footer>

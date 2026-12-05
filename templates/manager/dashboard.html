@@ -1,0 +1,185 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Tổng quan kinh doanh{% endblock %}
+{% block module %}managerDashboard{% endblock %}
+{% block admin_content %}
+<div class="dm-manager-dashboard">
+  <header class="dm-dashboard-header">
+    <div>
+      <p class="dm-dashboard-eyebrow">BẢNG ĐIỀU KHIỂN QUẢN LÝ</p>
+      <h1>Tổng quan kinh doanh</h1>
+      <p class="dm-dashboard-subtitle">Hiệu quả chuỗi cửa hàng · {{today.strftime("%d/%m/%Y")}}</p>
+    </div>
+  </header>
+
+  <section class="dm-dashboard-kpis" aria-label="Chỉ số kinh doanh hôm nay">
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--revenue">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Doanh thu hôm nay</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{"{:,.0f}".format(stats.revenue or 0)}} <small>₫</small></p>
+      <p class="dm-dashboard-kpi__note">
+        {% if revenue_change_pct is not none %}
+          <span class="{{'is-positive' if revenue_change_pct >= 0 else 'is-negative'}}">
+            <i class="bi {{'bi-arrow-up-right' if revenue_change_pct >= 0 else 'bi-arrow-down-right'}}" aria-hidden="true"></i>
+            {{'+' if revenue_change_pct > 0 else ''}}{{revenue_change_pct}}%
+          </span>
+          so với hôm qua
+        {% else %}
+          Chưa có doanh thu hôm qua để so sánh
+        {% endif %}
+      </p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--profit">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Lợi nhuận gộp</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{"{:,.0f}".format(stats.gross_profit or 0)}} <small>₫</small></p>
+      <p class="dm-dashboard-kpi__note">Doanh thu trừ giá vốn · hôm nay</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--orders">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Đơn hàng hôm nay</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">{{stats.order_count or 0}} <small>đơn</small></p>
+      <p class="dm-dashboard-kpi__note">Không tính đơn đã hủy</p>
+    </article>
+    <article class="dm-dashboard-kpi dm-dashboard-kpi--basket">
+      <div class="dm-dashboard-kpi__top">
+        <span class="dm-dashboard-kpi__label">Giá trị đơn trung bình</span>
+        <span class="dm-dashboard-kpi__icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+      </div>
+      <p class="dm-dashboard-kpi__value">
+        {{"{:,.0f}".format(stats.revenue / stats.order_count if stats.order_count else 0)}} <small>₫</small>
+      </p>
+      <p class="dm-dashboard-kpi__note">Doanh thu / số đơn hôm nay</p>
+    </article>
+  </section>
+
+  <section class="dm-dashboard-main-grid" aria-label="Xu hướng và tín hiệu kinh doanh">
+    <article class="dm-dashboard-panel dm-dashboard-trend">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">HIỆU SUẤT KINH DOANH</p>
+          <h2>Doanh thu & lợi nhuận</h2>
+        </div>
+        <span class="dm-dashboard-period"><i class="bi bi-calendar3" aria-hidden="true"></i> 7 ngày gần nhất</span>
+      </div>
+      <div class="dm-dashboard-chart-wrap">
+        <canvas id="manager-revenue-chart"
+          data-labels='{{trend|map(attribute="label")|list|tojson}}'
+          data-revenue='{{trend|map(attribute="revenue")|list|tojson}}'
+          data-profit='{{trend|map(attribute="gross_profit")|list|tojson}}'
+          role="img" aria-label="Biểu đồ doanh thu và lợi nhuận gộp trong 7 ngày gần nhất"></canvas>
+      </div>
+      <p class="dm-dashboard-chart-footnote">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        Đơn đã hủy không được tính trong doanh thu và lợi nhuận.
+      </p>
+    </article>
+
+    <aside class="dm-dashboard-panel dm-dashboard-insights">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">ĐỌC NHANH DỮ LIỆU</p>
+          <h2>Tín hiệu cần chú ý</h2>
+        </div>
+        <span class="dm-insight-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+      </div>
+      <div class="dm-dashboard-insight">
+        <span class="dm-dashboard-insight__mark dm-dashboard-insight__mark--blue"><i class="bi bi-activity" aria-hidden="true"></i></span>
+        <div>
+          <strong>Biến động doanh thu</strong>
+          <p>
+            {% if revenue_change_pct is not none %}
+              Doanh thu {{'tăng' if revenue_change_pct >= 0 else 'giảm'}}
+              <b>{{revenue_change_pct|abs}}%</b> so với hôm qua.
+            {% else %}
+              Chưa đủ dữ liệu hôm qua để xác định xu hướng.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="dm-dashboard-insight">
+        <span class="dm-dashboard-insight__mark dm-dashboard-insight__mark--amber"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+        <div>
+          <strong>Tồn kho cần theo dõi</strong>
+          <p>
+            {% if low_stock_count %}
+              <b>{{low_stock_count}} sản phẩm</b> còn dưới 5 đơn vị. Ưu tiên kiểm tra để tránh gián đoạn bán hàng.
+            {% else %}
+              Không có sản phẩm nào dưới ngưỡng tồn kho 5 đơn vị.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      <a class="dm-dashboard-insight-link" href="{{url_for('manager.alerts')}}">
+        Mở danh sách cảnh báo <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </aside>
+  </section>
+
+  <section class="dm-dashboard-lists" aria-label="Sản phẩm và tồn kho">
+    <article class="dm-dashboard-panel">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">NHU CẦU KHÁCH HÀNG</p>
+          <h2>Sản phẩm bán chạy</h2>
+        </div>
+        <span class="dm-dashboard-period">7 ngày gần nhất</span>
+      </div>
+      {% if top_products %}
+      <div class="dm-dashboard-table-wrap">
+        <table class="dm-dashboard-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Sản phẩm</th><th scope="col">Đã bán</th></tr></thead>
+          <tbody>
+            {% for item in top_products %}
+            <tr>
+              <td><span class="dm-dashboard-rank">{{"%02d"|format(loop.index)}}</span></td>
+              <td><strong>{{item.product_name}}</strong><small>{{item.sku}}</small></td>
+              <td><span class="dm-dashboard-sold">{{item.sold}} <small>sản phẩm</small></span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i> Chưa có dữ liệu bán hàng trong 7 ngày gần nhất.</div>
+      {% endif %}
+    </article>
+
+    <article class="dm-dashboard-panel">
+      <div class="dm-dashboard-panel__header">
+        <div>
+          <p class="dm-dashboard-panel__eyebrow">RỦI RO VẬN HÀNH</p>
+          <h2>Tồn kho thấp</h2>
+        </div>
+        <span class="dm-dashboard-count {{'dm-dashboard-count--warning' if low_stock_count else 'dm-dashboard-count--ok'}}">
+          {{low_stock_count}} SKU
+        </span>
+      </div>
+      {% if low_stock %}
+      <ul class="dm-dashboard-stock-list">
+        {% for item in low_stock %}
+        <li>
+          <span class="dm-dashboard-stock-list__product"><strong>{{item.variant_name}}</strong><small>{{item.sku}}</small></span>
+          <span class="dm-dashboard-stock-qty">{{item.stock_qty}} <small>còn lại</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="dm-dashboard-insight-link" href="{{url_for('manager.alerts')}}">
+        Kiểm tra cảnh báo kho <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+      {% else %}
+      <div class="dm-dashboard-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i> Tồn kho đang ở mức an toàn.</div>
+      {% endif %}
+    </article>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{url_for('static', filename='js/modules/manager-dashboard.js')}}" defer></script>
+{% endblock %}

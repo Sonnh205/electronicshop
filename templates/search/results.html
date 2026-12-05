@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import product_card %}
+{% block title %}Tìm kiếm{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-search"></i> Tìm kiếm sản phẩm</h3>
+
+  <form class="dm-filter-form">
+    <input name="q" value="{{keyword or ''}}" class="form-control" placeholder="Từ khoá...">
+    <input name="min_price" type="number" value="{{min_price or ''}}" class="form-control" placeholder="Giá từ">
+    <input name="max_price" type="number" value="{{max_price or ''}}" class="form-control" placeholder="Đến">
+    <select name="brand_id" class="form-select">
+      <option value="">-- Hãng --</option>
+      {% for b in brands %}
+      <option value="{{b.id}}" {% if b.id==brand_id %}selected{% endif %}>{{b.name}}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" class="form-select">
+      <option value="newest" {% if sort=='newest' %}selected{% endif %}>Mới nhất</option>
+      <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Giá tăng</option>
+      <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Giá giảm</option>
+    </select>
+    <button class="btn btn-primary">Lọc</button>
+  </form>
+
+  <div class="dm-search-results">
+    {% for p in results %}
+      {{ product_card(p) }}
+    {% else %}
+    <div class="dm-search-empty">
+      <h4>Không tìm thấy sản phẩm</h4>
+      <p>Thử từ khoá khác hoặc bỏ bộ lọc.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

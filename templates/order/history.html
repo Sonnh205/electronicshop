@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng của tôi{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-receipt"></i> Đơn hàng của tôi</h3>
+  {% for o in orders %}
+  <div class="dm-order-card">
+    <div class="dm-order-card__header">
+      <span class="dm-order-card__id">#{{o.id}}</span>
+      <span class="text-muted small">{{o.created_at}}</span>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <div class="dm-order-card__items">Tổng tiền: <strong class="dm-price">{{"{:,.0f}".format(o.total_amount)}} đ</strong></div>
+        <div class="dm-order-card__items">Thanh toán: {{o.payment_method or 'Chưa ghi nhận'}} — {{o.payment_status or 'pending'}}</div>
+        <div class="dm-order-card__items">Địa chỉ: {{o.shipping_address}}</div>
+        {% if o.carrier %}
+        <div class="dm-order-card__items">Đơn vị vận chuyển: {{o.carrier}}</div>
+        <div class="dm-order-card__items">Mã vận đơn: {{o.tracking_no or 'Đang cập nhật'}}</div>
+        {% set shipment_status_labels = {
+          'created': 'Đã tạo vận đơn',
+          'picked': 'Đã lấy hàng',
+          'in_transit': 'Đang vận chuyển',
+          'delivered': 'Đã giao hàng',
+          'failed': 'Giao hàng thất bại',
+          'returned': 'Đã hoàn hàng'
+        } %}
+        <div class="dm-order-card__items">Trạng thái giao hàng: {{shipment_status_labels.get(o.shipment_status, o.shipment_status)}}</div>
+        {% else %}
+        <div class="dm-order-card__items text-muted">Chưa có thông tin vận đơn.</div>
+        {% endif %}
+      </div>
+      <div>
+        <span class="badge badge-status badge-status--{{o.status}}">{{o.status}}</span>
+        {% if o.payment_method == 'vnpay' and o.payment_status != 'success' and o.status != 'cancelled' %}
+        <a href="{{url_for('payment.start_vnpay', order_id=o.id)}}" class="btn btn-sm btn-outline-primary ms-2">Thanh toán lại</a>
+        {% endif %}
+        <a href="/order/print/{{o.id}}" class="btn btn-sm btn-outline-secondary ms-2"><i class="bi bi-printer"></i> In</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">Chưa có đơn hàng nào.</p>
+  {% endfor %}
+</div>
+{% endblock %}

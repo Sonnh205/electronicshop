@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}So sánh sản phẩm{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-arrow-left-right"></i> So sánh sản phẩm</h3>
+  {% if items|length < 2 %}
+  <div class="alert alert-warning">Chọn ít nhất 2 sản phẩm để so sánh.</div>
+  {% else %}
+  <div class="dm-compare-wrapper">
+    <table class="dm-compare-table">
+      <thead><tr><th></th>{% for p in items %}<th>{{p.name}}</th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th>Thương hiệu</th>{% for p in items %}<td>{{p.brand_name}}</td>{% endfor %}</tr>
+        <tr><th>Danh mục</th>{% for p in items %}<td>{{p.category_name}}</td>{% endfor %}</tr>
+        {% set all_specs = [] %}
+        {% for p in items %}{% for s in p.specs %}{% if s.name not in all_specs %}{% set _ = all_specs.append(s.name) %}{% endif %}{% endfor %}{% endfor %}
+        {% for sname in all_specs %}
+        <tr>
+          <th>{{sname}}</th>
+          {% for p in items %}
+          <td>{% for s in p.specs %}{% if s.name == sname %}{{s.value}} {{s.unit or ''}}{% endif %}{% endfor %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

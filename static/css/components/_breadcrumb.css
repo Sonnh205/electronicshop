@@ -1,0 +1,5 @@
+.breadcrumb { background: transparent; font-size: var(--dm-fs-sm); padding: 0; margin-bottom: var(--dm-space-md); }
+.breadcrumb-item + .breadcrumb-item::before { content: "›"; color: var(--dm-text-muted); }
+.breadcrumb-item a { color: var(--dm-text-muted); }
+.breadcrumb-item a:hover { color: var(--dm-primary); }
+.breadcrumb-item.active { color: var(--dm-text); font-weight: 500; }

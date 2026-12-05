@@ -1,0 +1,13 @@
+{# KPI card — dùng include hoặc macro
+   Cách 1 (include):
+     {% set kpi = {'label':'Doanh thu','value':'22.000.000 đ','icon':'cash-coin','color':'primary'} %}
+     {% include "partials/_kpi_card.html" %}
+   Cách 2 (macro, khuyến nghị):
+     {% from "macros.html" import kpi_card %}
+     {{ kpi_card('Doanh thu', '22.000.000 đ', 'cash-coin', 'primary') }}
+#}
+<div class="dm-kpi-card dm-kpi-card--{{kpi.color or 'primary'}}">
+  <i class="bi bi-{{kpi.icon or 'graph-up'}} dm-kpi-card__icon"></i>
+  <p class="dm-kpi-card__label">{{kpi.label}}</p>
+  <p class="dm-kpi-card__value">{{kpi.value}}</p>
+</div>

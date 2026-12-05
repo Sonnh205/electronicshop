@@ -1,0 +1,12 @@
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="container mt-2">
+    {% for c, m in msgs %}
+    <div class="alert alert-{{c}} alert-dismissible fade show">
+      {{m}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}

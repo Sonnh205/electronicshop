@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Mã giảm giá của tôi{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="dm-page-title"><i class="bi bi-ticket-perforated"></i> Mã giảm giá của tôi</h3>
+  <p class="text-muted">
+    Các mã còn hiệu lực và còn lượt sử dụng cho tài khoản của bạn.
+    Giá trị giỏ hàng hiện tại: {{'{:,.0f}'.format(cart_subtotal)}} đ.
+  </p>
+  <div class="row g-3">
+    {% for voucher in vouchers %}
+    <div class="col-md-6 col-lg-4">
+      <article class="card h-100 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <h5 class="card-title mb-2"><code>{{voucher.code}}</code></h5>
+            {% if cart_subtotal >= voucher.min_order %}
+            <span class="badge text-bg-success">Dùng được với giỏ hiện tại</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Chưa đạt đơn tối thiểu</span>
+            {% endif %}
+          </div>
+          <p class="mb-2">
+            Giảm
+            {% if voucher.type == 'percent' %}
+              {{voucher.value|float}}%
+            {% else %}
+              {{'{:,.0f}'.format(voucher.value)}} đ
+            {% endif %}
+          </p>
+          <p class="small text-muted mb-1">
+            Đơn tối thiểu: {{'{:,.0f}'.format(voucher.min_order)}} đ
+          </p>
+          <p class="small text-muted mb-3">
+            Hạn dùng đến {{voucher.end_at.strftime('%d/%m/%Y %H:%M')}}
+          </p>
+          <a class="btn btn-outline-primary btn-sm"
+             href="{{url_for('order.checkout', voucher=voucher.code)}}">
+            Dùng mã này
+          </a>
+        </div>
+      </article>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <div class="alert alert-info mb-0">
+        Hiện bạn chưa có mã giảm giá nào còn hiệu lực và đủ lượt sử dụng.
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

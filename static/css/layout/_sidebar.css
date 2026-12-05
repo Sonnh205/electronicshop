@@ -1,0 +1,16 @@
+.dm-with-sidebar {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: var(--dm-space-lg);
+    padding: var(--dm-space-lg) 0;
+}
+.dm-sidebar {
+    background: #fff;
+    border-radius: var(--dm-radius-md);
+    box-shadow: var(--dm-shadow-sm);
+    padding: var(--dm-space-md);
+    height: fit-content;
+}
+@media (max-width: 992px) {
+    .dm-with-sidebar { grid-template-columns: 1fr; }
+}

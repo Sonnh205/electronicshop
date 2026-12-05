@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Theo dõi sản phẩm{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="dm-page-title"><i class="bi bi-grid"></i> Theo dõi sản phẩm</h3>
+  <p class="text-muted">Chế độ chỉ xem — hoạt động thêm và cập nhật sản phẩm do bộ phận vận hành thực hiện.</p>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>Sản phẩm</th><th>Danh mục</th><th>Thương hiệu</th><th>SKU / Giá bán</th><th>Trạng thái</th></tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if product.image %}
+              <img src="{{product.image}}" alt="" width="48" height="48" class="rounded object-fit-contain">
+              {% endif %}
+              <div>
+                <strong>{{product.name}}</strong><br>
+                <small class="text-muted">{{product.slug}}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{product.category_name}}</td>
+          <td>{{product.brand_name}}</td>
+          <td>
+            {% for variant in variants if variant.product_name == product.name %}
+            <div><code>{{variant.sku}}</code> — {{'{:,.0f}'.format(variant.price)}} đ</div>
+            {% else %}
+            <span class="text-muted">Chưa có biến thể đang bán</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% if product.status == 'active' %}
+            <span class="badge text-bg-success">Đang bán</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Ngừng bán</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted">Chưa có sản phẩm.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
